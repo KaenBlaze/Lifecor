@@ -454,8 +454,8 @@ export function AddCoveragePage() {
                     className="w-full"
                     variant="secondary"
                     onClick={() => {
-                      addToast('info', `Exploring ${decision.alternative} coverage`)
-                      navigate('/products')
+                      addToast('info', `A Lifecor rep will follow up about ${decision.alternative} coverage`)
+                      navigate('/')
                     }}
                   >
                     Explore {decision.alternative}

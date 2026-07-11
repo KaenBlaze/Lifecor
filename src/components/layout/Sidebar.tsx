@@ -1,38 +1,25 @@
 import {
   ChevronDown,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  Headphones,
   Home,
-  LayoutGrid,
   MessageCircle,
   PlusCircle,
   Shield,
-  User,
   Users,
-  Calculator,
 } from 'lucide-react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { useApp } from '@/context/AppContext'
 import { useState } from 'react'
 
 const navItems = [
   { to: '/', icon: Home, label: 'Home' },
-  { to: '/products', icon: LayoutGrid, label: 'Products' },
-  { to: '/quote', icon: Calculator, label: 'Quote' },
-  { to: '/applications', icon: ClipboardList, label: 'Applications' },
-  { to: '/support', icon: Headphones, label: 'Support' },
   { to: '/coverage', icon: Shield, label: 'My Coverage' },
   { to: '/beneficiaries', icon: Users, label: 'Beneficiaries' },
-  { to: '/payments', icon: CreditCard, label: 'Payments' },
   { to: '/add-coverage', icon: PlusCircle, label: 'Add Coverage' },
-  { to: '/jessica', icon: MessageCircle, label: 'Jessica' },
+  { to: '/jessica', icon: MessageCircle, label: 'Talk to Jessica' },
 ]
 
 export function Sidebar() {
   const { user, logout } = useApp()
-  const navigate = useNavigate()
   const [profileOpen, setProfileOpen] = useState(false)
 
   return (
@@ -99,20 +86,6 @@ export function Sidebar() {
         </button>
         {profileOpen && (
           <div className="mt-1 space-y-1 animate-fade-in">
-            <button
-              onClick={() => navigate('/profile')}
-              className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
-            >
-              <User className="h-4 w-4" />
-              Profile / Settings
-            </button>
-            <button
-              onClick={() => navigate('/profile')}
-              className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
-            >
-              <FileText className="h-4 w-4" />
-              Documents
-            </button>
             <button
               onClick={logout}
               className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-sm text-red-300 hover:bg-white/5"

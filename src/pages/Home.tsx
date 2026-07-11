@@ -102,7 +102,7 @@ export function HomePage() {
 
       {/* Secondary row */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card hover onClick={() => navigate('/payments')} className="p-4">
+        <Card className="p-4">
           <div className="flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-lifecor-orange" />
             <p className="text-xs font-medium tracking-wide text-gray-500 uppercase">Next Payment</p>
