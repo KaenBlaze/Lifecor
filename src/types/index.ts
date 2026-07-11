@@ -73,22 +73,3 @@ export interface ToastMessage {
   type: 'success' | 'error' | 'info'
   message: string
 }
-
-export type UnderwritingOutcome = 'approved' | 'modified' | 'referred' | 'declined'
-
-export interface UnderwritingCheck {
-  name: string
-  status: 'passed' | 'review' | 'flagged'
-}
-
-export interface UnderwritingDecision {
-  outcome: UnderwritingOutcome
-  headline: string
-  summary: string
-  checks: UnderwritingCheck[]
-  premiumMultiplier: number
-  benefits: string
-  issueType: string
-  flaggedReason?: string
-  alternative?: string
-}

@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -7,11 +6,10 @@ import {
   Clock,
   Download,
   FileText,
-  MessageCircle,
   Shield,
   XCircle,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -24,10 +22,10 @@ import { useApp } from '@/context/AppContext'
 import {
   calculateCoverageFromPremium,
   calculatePremium,
-  evaluateUnderwriting,
   formatCurrency,
   formatDate,
   HEALTH_QUESTIONS,
+  UNDERWRITING_CHECKS,
 } from '@/data/mock'
 import type { Policy } from '@/types'
 
@@ -75,11 +73,6 @@ export function AddCoveragePage() {
   const premium = calculatePremium(coverage, quoteAge, tobacco)
   const minPayment = calculatePremium(100000, quoteAge, tobacco)
   const maxPayment = calculatePremium(1000000, quoteAge, tobacco)
-
-  const decision = useMemo(() => evaluateUnderwriting(healthAnswers), [healthAnswers])
-  const finalPremium = Math.round(premium * decision.premiumMultiplier * 100) / 100
-  const canProceedToPayment =
-    decision.outcome === 'approved' || decision.outcome === 'modified'
 
   const handleCoverageChange = (value: number) => {
     setCoverage(value)
@@ -134,13 +127,13 @@ export function AddCoveragePage() {
       policyNumber,
       product: 'Simplified Issue Life',
       faceAmount: coverage,
-      monthlyPremium: finalPremium,
+      monthlyPremium: premium,
       termLength,
       issueDate: new Date().toISOString().split('T')[0],
       status: 'Active',
-      issueType: decision.issueType,
+      issueType: 'Simplified',
       paymentMode: 'Monthly',
-      benefits: decision.benefits,
+      benefits: 'Level Benefit',
     }
     addPolicy(newPolicy)
     setIssuedPolicyNumber(policyNumber)
@@ -172,10 +165,8 @@ export function AddCoveragePage() {
             </div>
             <div className="bg-white p-6">
               <p className="metric-label">Monthly premium</p>
-              <p className="metric-value-lg metric-value-accent mt-1">{formatCurrency(finalPremium)}</p>
-              <p className="form-hint mt-1">
-                Locked at issue{decision.benefits === 'Graded Benefit' ? ' · Graded benefit' : ''}
-              </p>
+              <p className="metric-value-lg metric-value-accent mt-1">{formatCurrency(premium)}</p>
+              <p className="form-hint mt-1">Locked at issue</p>
             </div>
           </div>
 
@@ -195,7 +186,7 @@ export function AddCoveragePage() {
               <div className="rounded-lg bg-lifecor-cream/40 px-4 py-3">
                 <dt className="metric-label">Next payment</dt>
                 <dd className="mt-1 font-semibold text-gray-900">
-                  {formatCurrency(finalPremium)} on {formatDate(paymentMethod.nextPaymentDate)}
+                  {formatCurrency(premium)} on {formatDate(paymentMethod.nextPaymentDate)}
                 </dd>
                 <dd className="form-hint mt-0.5">
                   {paymentMethod.brand} ••{paymentMethod.last4}
@@ -234,7 +225,7 @@ export function AddCoveragePage() {
             </li>
             <li className="flex gap-2">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-              First payment of {formatCurrency(finalPremium)} will process on your card ending in 4242.
+              First payment of {formatCurrency(premium)} will process on your card ending in 4242.
             </li>
             <li className="flex gap-2">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
@@ -292,7 +283,7 @@ export function AddCoveragePage() {
                 <ul className="mt-3 space-y-2 text-sm text-gray-600">
                   <li className="flex gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-                    Monthly premium of {formatCurrency(finalPremium)} is locked at issue and will not
+                    Monthly premium of {formatCurrency(premium)} is locked at issue and will not
                     increase.
                   </li>
                   <li className="flex gap-2">
@@ -320,12 +311,12 @@ export function AddCoveragePage() {
                 </div>
                 <div className="flex justify-between border-b border-gray-50 pb-3">
                   <dt className="text-gray-500">Issue type</dt>
-                  <dd>{decision.issueType}</dd>
+                  <dd>Simplified</dd>
                 </div>
                 <div className="flex justify-between pt-1">
                   <dt className="text-gray-500">Due today</dt>
                   <dd className="font-serif text-xl font-bold text-lifecor-orange">
-                    {formatCurrency(finalPremium)}
+                    {formatCurrency(premium)}
                   </dd>
                 </div>
               </dl>
@@ -337,13 +328,6 @@ export function AddCoveragePage() {
         </div>
       )
     }
-
-    const headlineColor =
-      decision.outcome === 'referred'
-        ? 'text-lifecor-warning'
-        : decision.outcome === 'declined'
-          ? 'text-red-600'
-          : 'text-lifecor-success'
 
     return (
       <div className="animate-fade-in space-y-6">
@@ -357,33 +341,21 @@ export function AddCoveragePage() {
             <Card>
               <h3 className="mb-4 text-sm font-semibold text-gray-900">Automated Underwriting Results</h3>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {decision.checks.map((check) => (
+                {UNDERWRITING_CHECKS.map((check) => (
                   <div
                     key={check.name}
                     className="rounded-lg border border-gray-100 p-3 text-center"
                   >
                     {check.status === 'passed' ? (
                       <CheckCircle className="mx-auto h-5 w-5 text-lifecor-success" />
-                    ) : check.status === 'flagged' ? (
-                      <XCircle className="mx-auto h-5 w-5 text-red-600" />
                     ) : (
                       <Clock className="mx-auto h-5 w-5 text-lifecor-warning" />
                     )}
                     <p className="mt-2 text-xs font-medium text-gray-900">{check.name}</p>
                     <p
-                      className={`text-xs capitalize ${
-                        check.status === 'passed'
-                          ? 'text-lifecor-success'
-                          : check.status === 'flagged'
-                            ? 'text-red-600'
-                            : 'text-lifecor-warning'
-                      }`}
+                      className={`text-xs capitalize ${check.status === 'passed' ? 'text-lifecor-success' : 'text-lifecor-warning'}`}
                     >
-                      {check.status === 'passed'
-                        ? 'Passed'
-                        : check.status === 'flagged'
-                          ? 'Flagged'
-                          : 'Review'}
+                      {check.status === 'passed' ? 'Passed' : 'Review'}
                     </p>
                   </div>
                 ))}
@@ -391,23 +363,14 @@ export function AddCoveragePage() {
               <p className="mt-4 flex items-center gap-1 text-xs text-gray-400">
                 <Clock className="h-3 w-3" /> Decision generated in under 60 seconds
               </p>
-              {decision.flaggedReason && (
-                <div className="mt-4 flex items-start gap-2 rounded-lg bg-lifecor-cream/60 px-4 py-3">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-warning" />
-                  <p className="text-xs leading-relaxed text-gray-600">
-                    Flagged by health questionnaire: “{decision.flaggedReason}”
-                  </p>
-                </div>
-              )}
             </Card>
           </div>
 
           <Card className="border-lifecor-navy/20">
-            <h3 className={`font-serif text-xl font-semibold ${headlineColor}`}>
-              {decision.headline}
+            <h3 className="font-serif text-xl font-semibold text-lifecor-success">
+              Instantly Eligible
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-gray-600">{decision.summary}</p>
-            <div className="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm">
+            <div className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-500">Coverage</span>
                 <span className="font-medium">{formatCurrency(coverage)}</span>
@@ -415,57 +378,21 @@ export function AddCoveragePage() {
               <div className="flex justify-between">
                 <span className="text-gray-500">Premium</span>
                 <span className="font-semibold text-lifecor-orange">
-                  {decision.premiumMultiplier !== 1 && (
-                    <span className="mr-1 font-normal text-gray-400 line-through">
-                      {formatCurrency(premium)}
-                    </span>
-                  )}
-                  {formatCurrency(finalPremium)}/mo
+                  {formatCurrency(premium)}/mo
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Issue type</span>
-                <span>{decision.issueType}</span>
+                <span>Simplified</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-500">Benefits</span>
-                <span>{decision.benefits}</span>
+                <span>Level Benefit</span>
               </div>
             </div>
-
-            {canProceedToPayment ? (
-              <Button className="mt-6 w-full" variant="secondary" onClick={handleConfirm}>
-                Continue to Payment
-              </Button>
-            ) : decision.outcome === 'referred' ? (
-              <div className="mt-6 space-y-2">
-                <Button className="w-full" variant="secondary" onClick={() => navigate('/')}>
-                  Back to dashboard
-                </Button>
-                <Button className="w-full" variant="outline" onClick={() => navigate('/jessica')}>
-                  <MessageCircle className="h-4 w-4" />
-                  Questions? Ask Jessica
-                </Button>
-              </div>
-            ) : (
-              <div className="mt-6 space-y-2">
-                {decision.alternative && (
-                  <Button
-                    className="w-full"
-                    variant="secondary"
-                    onClick={() => {
-                      addToast('info', `Exploring ${decision.alternative} coverage`)
-                      navigate('/products')
-                    }}
-                  >
-                    Explore {decision.alternative}
-                  </Button>
-                )}
-                <Button className="w-full" variant="outline" onClick={() => navigate('/')}>
-                  Back to dashboard
-                </Button>
-              </div>
-            )}
+            <Button className="mt-6 w-full" variant="secondary" onClick={handleConfirm}>
+              Continue to Payment
+            </Button>
           </Card>
         </div>
       </div>

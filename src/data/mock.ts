@@ -4,8 +4,6 @@ import type {
   PaymentMethod,
   PaymentRecord,
   Policy,
-  UnderwritingCheck,
-  UnderwritingDecision,
   UserProfile,
 } from '@/types'
 
@@ -102,98 +100,14 @@ export const HEALTH_QUESTIONS = [
   'Have you been declined for life insurance in the past 12 months?',
 ]
 
-export const UNDERWRITING_CHECKS: UnderwritingCheck[] = [
-  { name: 'Identity Verification', status: 'passed' },
-  { name: 'Prescription History', status: 'passed' },
-  { name: 'MIB Check', status: 'passed' },
-  { name: 'Motor Vehicle Record', status: 'passed' },
-  { name: 'Fraud Screening', status: 'passed' },
-  { name: 'Eligibility Rules', status: 'review' },
+export const UNDERWRITING_CHECKS = [
+  { name: 'Identity Verification', status: 'passed' as const },
+  { name: 'Prescription History', status: 'passed' as const },
+  { name: 'MIB Check', status: 'passed' as const },
+  { name: 'Motor Vehicle Record', status: 'passed' as const },
+  { name: 'Fraud Screening', status: 'passed' as const },
+  { name: 'Eligibility Rules', status: 'review' as const },
 ]
-
-// Severity of a "yes" answer to each HEALTH_QUESTIONS entry (same order).
-// Priority when multiple are flagged: decline > refer > modify.
-const QUESTION_SEVERITY: Array<'refer' | 'modify' | 'decline'> = [
-  'refer', // cancer in past 5 years
-  'refer', // heart disease / attack / stroke
-  'modify', // mental health hospitalization
-  'modify', // insulin-dependent diabetes
-  'decline', // HIV / AIDS
-  'decline', // illegal drug / Rx abuse
-  'modify', // on disability / unable to work
-  'refer', // declined for insurance in past 12 months
-]
-
-function withChecks(
-  overrides: Record<string, UnderwritingCheck['status']>,
-): UnderwritingCheck[] {
-  return UNDERWRITING_CHECKS.map((c) => ({ ...c, status: overrides[c.name] ?? c.status }))
-}
-
-// Mock underwriting engine. Turns the health questionnaire into one of four
-// scripted outcomes so the demo can show more than a guaranteed approval.
-export function evaluateUnderwriting(answers: boolean[]): UnderwritingDecision {
-  const flagged = answers.map((a, i) => (a ? i : -1)).filter((i) => i >= 0)
-  const firstWith = (sev: (typeof QUESTION_SEVERITY)[number]) =>
-    flagged.find((i) => QUESTION_SEVERITY[i] === sev)
-
-  const declineIdx = firstWith('decline')
-  if (declineIdx !== undefined) {
-    return {
-      outcome: 'declined',
-      headline: 'Unable to Approve',
-      summary:
-        "Based on your responses, we're unable to offer this policy today. This isn't necessarily final — our team can review supporting records, and you may qualify for a Final Expense policy with simplified eligibility.",
-      checks: withChecks({ 'Prescription History': 'flagged', 'Eligibility Rules': 'flagged' }),
-      premiumMultiplier: 1,
-      benefits: 'Level Benefit',
-      issueType: 'Simplified',
-      flaggedReason: HEALTH_QUESTIONS[declineIdx],
-      alternative: 'Final Expense',
-    }
-  }
-
-  const referIdx = firstWith('refer')
-  if (referIdx !== undefined) {
-    return {
-      outcome: 'referred',
-      headline: 'Referred to Underwriting',
-      summary:
-        "Your application looks promising but needs a closer look from a licensed underwriter. No action is needed right now — we'll follow up within 24–48 hours with a decision.",
-      checks: withChecks({ 'MIB Check': 'review', 'Eligibility Rules': 'flagged' }),
-      premiumMultiplier: 1,
-      benefits: 'Level Benefit',
-      issueType: 'Simplified',
-      flaggedReason: HEALTH_QUESTIONS[referIdx],
-    }
-  }
-
-  const modifyIdx = firstWith('modify')
-  if (modifyIdx !== undefined) {
-    return {
-      outcome: 'modified',
-      headline: 'Approved with Modifications',
-      summary:
-        "You're approved with an adjusted offer. Based on your health profile this policy is issued with a graded benefit and a modified premium. Your rate still locks at issue and never increases.",
-      checks: withChecks({ 'Prescription History': 'review', 'Eligibility Rules': 'review' }),
-      premiumMultiplier: 1.35,
-      benefits: 'Graded Benefit',
-      issueType: 'Simplified (Graded)',
-      flaggedReason: HEALTH_QUESTIONS[modifyIdx],
-    }
-  }
-
-  return {
-    outcome: 'approved',
-    headline: 'Instantly Eligible',
-    summary:
-      'Your application passed all automated checks. You are approved at your quoted rate with a level death benefit.',
-    checks: UNDERWRITING_CHECKS,
-    premiumMultiplier: 1,
-    benefits: 'Level Benefit',
-    issueType: 'Simplified',
-  }
-}
 
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {

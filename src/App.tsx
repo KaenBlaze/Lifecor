@@ -9,6 +9,9 @@ import { HomePage } from '@/pages/Home'
 import { JessicaPage } from '@/pages/Jessica'
 import { LoginPage } from '@/pages/Login'
 import { MyCoveragePage } from '@/pages/MyCoverage'
+import { PaymentsPage } from '@/pages/Payments'
+import { ProductsPage } from '@/pages/Products'
+import { ProfilePage } from '@/pages/Profile'
 
 export default function App() {
   return (
@@ -26,8 +29,11 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/coverage" element={<MyCoveragePage />} />
             <Route path="/beneficiaries" element={<BeneficiariesPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
             <Route path="/add-coverage" element={<AddCoveragePage />} />
+            <Route path="/products" element={<ProductsPage />} />
             <Route path="/jessica" element={<JessicaPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
