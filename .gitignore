@@ -1,0 +1,18 @@
+# Local planning docs (not committed)
+docs/
+
+# Dependencies
+node_modules/
+dist/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
