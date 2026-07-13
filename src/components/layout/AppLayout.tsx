@@ -1,52 +1,48 @@
-import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { JessicaFAB } from './JessicaFAB'
+import { LifeBuoy } from 'lucide-react'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { LifecorIcon } from '@/components/ui/LifecorIcon'
+import { ConciergeFab } from './ConciergeFab'
+import { MobileNav } from './MobileNav'
 import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
 
 export function AppLayout() {
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const navigate = useNavigate()
 
   return (
-    <div className="flex h-screen overflow-hidden bg-lifecor-surface">
-      {/* Desktop sidebar */}
+    <div className="flex h-screen overflow-hidden bg-[#F9F3E6]">
       <div className="hidden md:flex">
         <Sidebar />
       </div>
 
-      {/* Mobile sidebar overlay */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative h-full w-[260px] animate-slide-in">
-            <Sidebar />
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Mobile header */}
-        <header className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
-          <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 hover:bg-gray-100">
-            <Menu className="h-5 w-5" />
-          </button>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between border-b border-[#DCD7CD]/70 bg-[#F9F3E6]/80 px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <img src="/brand/lifecor-icon.png" alt="" className="h-7 w-7 rounded-sm" />
-            <span className="font-serif text-sm font-semibold tracking-widest">LIFECOR</span>
+            <LifecorIcon className="h-7 w-7" />
+            <span className="font-serif text-sm tracking-[-0.6px] uppercase text-[#0A140E]">
+              Lifecor
+            </span>
           </div>
-          <button onClick={() => setMobileOpen(false)} className="rounded-lg p-2 opacity-0">
-            <X className="h-5 w-5" />
+          <button
+            onClick={() => navigate('/support')}
+            aria-label="Get help"
+            className="rounded-full p-2 text-[#163824] hover:bg-[#ECE7DD]"
+          >
+            <LifeBuoy className="h-5 w-5" />
           </button>
         </header>
 
+        <Topbar />
+
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-[1152px] px-4 pb-safe-nav pt-4 md:px-10 md:pb-10 md:pt-8">
             <Outlet />
           </div>
         </main>
       </div>
 
-      <JessicaFAB />
+      <MobileNav />
+      <ConciergeFab />
     </div>
   )
 }

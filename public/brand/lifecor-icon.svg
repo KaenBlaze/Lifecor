@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" shape-rendering="geometricPrecision">
+  <!-- Sharp square — no rounded corners -->
+  <rect width="100" height="100" fill="#FF2200"/>
+  <!-- White concave four-point star; points meet side midpoints. Outer corner pieces stay as straight-edged squares. -->
+  <path fill="#FFFFFF" d="M50 0C51.5 34 66 48.5 100 50C66 51.5 51.5 66 50 100C48.5 66 34 51.5 0 50C34 48.5 48.5 34 50 0Z"/>
+  <!-- Center orange spark -->
+  <path fill="#FF2200" d="M50 36C50.7 44.2 55.8 49.3 64 50C55.8 50.7 50.7 55.8 50 64C49.3 55.8 44.2 50.7 36 50C44.2 49.3 49.3 44.2 50 36Z"/>
+</svg>

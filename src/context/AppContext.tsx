@@ -8,6 +8,8 @@ import {
 } from 'react'
 import {
   DEMO_BENEFICIARIES,
+  DEMO_CLAIMS,
+  DEMO_DOCUMENTS,
   DEMO_PAYMENT_HISTORY,
   DEMO_PAYMENT_METHOD,
   DEMO_POLICY,
@@ -17,10 +19,12 @@ import {
 import type {
   ActivityItem,
   Beneficiary,
+  Claim,
   JessicaMessage,
   PaymentMethod,
   PaymentRecord,
   Policy,
+  PolicyDocument,
   ToastMessage,
   UserProfile,
 } from '@/types'
@@ -34,6 +38,8 @@ interface AppState {
   paymentMethod: PaymentMethod
   paymentHistory: PaymentRecord[]
   activity: ActivityItem[]
+  documents: PolicyDocument[]
+  claims: Claim[]
   toasts: ToastMessage[]
   jessicaHistory: JessicaMessage[]
   login: (email: string, password: string) => Promise<boolean>
@@ -49,6 +55,7 @@ interface AppState {
   addJessicaMessage: (message: JessicaMessage) => void
   updateProfile: (profile: Partial<UserProfile>) => void
   addPolicy: (policy: Policy) => void
+  fileClaim: (claim: Omit<Claim, 'id' | 'claimNumber' | 'filedDate' | 'status'>) => Claim
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -65,6 +72,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(DEMO_PAYMENT_METHOD)
   const [paymentHistory, setPaymentHistory] = useState<PaymentRecord[]>(DEMO_PAYMENT_HISTORY)
   const [activity, setActivity] = useState<ActivityItem[]>(INITIAL_ACTIVITY)
+  const [documents] = useState<PolicyDocument[]>(DEMO_DOCUMENTS)
+  const [claims, setClaims] = useState<Claim[]>(DEMO_CLAIMS)
   const [toasts, setToasts] = useState<ToastMessage[]>([])
   const [jessicaHistory, setJessicaHistory] = useState<JessicaMessage[]>([
     {
@@ -193,6 +202,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [addActivity],
   )
 
+  const fileClaim = useCallback(
+    (input: Omit<Claim, 'id' | 'claimNumber' | 'filedDate' | 'status'>): Claim => {
+      const claim: Claim = {
+        ...input,
+        id: `claim-${Date.now()}`,
+        claimNumber: `CLM-${Date.now().toString().slice(-6)}`,
+        filedDate: new Date().toISOString().split('T')[0],
+        status: 'Submitted',
+      }
+      setClaims((prev) => [claim, ...prev])
+      addActivity({
+        type: 'policy',
+        title: 'Claim submitted',
+        description: `${claim.type} claim ${claim.claimNumber} filed on ${claim.policyNumber}`,
+        confirmationId: claim.claimNumber,
+      })
+      return claim
+    },
+    [addActivity],
+  )
+
   const addPolicy = useCallback(
     (newPolicy: Policy) => {
       setPolicies((prev) => [...prev, newPolicy])
@@ -216,6 +246,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       paymentMethod,
       paymentHistory,
       activity,
+      documents,
+      claims,
       toasts,
       jessicaHistory,
       login,
@@ -231,6 +263,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addJessicaMessage,
       updateProfile,
       addPolicy,
+      fileClaim,
     }),
     [
       isAuthenticated,
@@ -241,6 +274,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       paymentMethod,
       paymentHistory,
       activity,
+      documents,
+      claims,
       toasts,
       jessicaHistory,
       login,
@@ -256,6 +291,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addJessicaMessage,
       updateProfile,
       addPolicy,
+      fileClaim,
     ],
   )
 

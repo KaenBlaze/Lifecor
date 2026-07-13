@@ -1,8 +1,9 @@
 # Lifecor brand assets
 
-| File | Description |
-|------|-------------|
-| `lifecor-icon.png` | Orange square icon with white star (may need transparent bg) |
+| File | Use |
+|------|-----|
+| `lifecor-icon.svg` | Preferred app icon / favicon (spark with center jewel) |
+| `lifecor-icon.png` | PNG fallback of the same mark |
 | `lifecor-logo-on-green.png` | Full lockup: icon + LIFECOR wordmark on dark green |
 
-Backgrounds may need to be cut out for web use. See `docs/05-design-system.md` → Logo.
+The official mark is an orange square with a white concave four-point spark and a smaller orange spark in the center.

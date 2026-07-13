@@ -1,75 +1,131 @@
-import { HelpCircle, Plus, Trash2, User } from 'lucide-react'
+import {
+  Calendar,
+  CheckCircle2,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  Shield,
+  Star,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { ConfirmModal, Modal } from '@/components/ui/Modal'
+import { ConfirmModal, ModalOverlay } from '@/components/ui/Modal'
 import { useApp } from '@/context/AppContext'
+import { formatDate } from '@/data/mock'
+import { cn } from '@/lib/utils'
 import type { Beneficiary } from '@/types'
+
+interface FormState {
+  firstName: string
+  lastName: string
+  relationship: string
+  dob: string
+  ssnLast4: string
+  share: string
+  email: string
+  phone: string
+  address: string
+  type: 'primary' | 'contingent'
+  note: string
+}
+
+const EMPTY: FormState = {
+  firstName: '',
+  lastName: '',
+  relationship: '',
+  dob: '',
+  ssnLast4: '',
+  share: '0',
+  email: '',
+  phone: '',
+  address: '',
+  type: 'primary',
+  note: '',
+}
+
+const cardClass =
+  'rounded-[20px] border border-[#DCD7CD]/70 bg-[#FDFCF8] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 export function BeneficiariesPage() {
   const { beneficiaries, updateBeneficiaries, addToast } = useApp()
-  const navigate = useNavigate()
-  const [editModal, setEditModal] = useState<Beneficiary | null>(null)
-  const [addModal, setAddModal] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Beneficiary | null>(null)
+  const [form, setForm] = useState<FormState>(EMPTY)
   const [removeId, setRemoveId] = useState<string | null>(null)
-  const [form, setForm] = useState<Partial<Beneficiary>>({})
 
-  const totalAllocation = beneficiaries.reduce((s, b) => s + b.allocation, 0)
-
-  const openEdit = (b: Beneficiary) => {
-    setForm({ ...b })
-    setEditModal(b)
-  }
+  const primary = beneficiaries.filter((b) => b.type === 'primary')
+  const contingent = beneficiaries.filter((b) => b.type === 'contingent')
+  const primaryTotal = primary.reduce((s, b) => s + b.allocation, 0)
+  const contingentTotal = contingent.reduce((s, b) => s + b.allocation, 0)
 
   const openAdd = () => {
-    setForm({ name: '', relationship: '', type: 'primary', allocation: 0 })
-    setAddModal(true)
+    setEditing(null)
+    setForm(EMPTY)
+    setModalOpen(true)
   }
 
-  const saveBeneficiary = () => {
-    if (!form.name || !form.relationship) {
+  const openEdit = (b: Beneficiary) => {
+    const [firstName, ...rest] = b.name.split(' ')
+    setEditing(b)
+    setForm({
+      firstName,
+      lastName: rest.join(' '),
+      relationship: b.relationship,
+      dob: b.dob ?? '',
+      ssnLast4: b.ssnLast4 ?? '',
+      share: String(b.allocation),
+      email: b.email ?? '',
+      phone: b.phone ?? '',
+      address: b.address ?? '',
+      type: b.type,
+      note: b.note ?? '',
+    })
+    setModalOpen(true)
+  }
+
+  const save = () => {
+    const name = `${form.firstName} ${form.lastName}`.trim()
+    if (!name || !form.relationship) {
       addToast('error', 'Name and relationship are required')
       return
     }
-
-    let next: Beneficiary[]
-    if (editModal) {
-      next = beneficiaries.map((b) =>
-        b.id === editModal.id ? { ...b, ...form, allocation: form.allocation ?? b.allocation } : b,
-      )
-    } else {
-      next = [
-        ...beneficiaries,
-        {
-          id: `ben-${Date.now()}`,
-          name: form.name!,
-          relationship: form.relationship!,
-          type: (form.type as 'primary' | 'contingent') ?? 'primary',
-          allocation: form.allocation ?? 0,
-          dob: form.dob,
-        },
-      ]
+    const allocation = Number(form.share) || 0
+    const record: Beneficiary = {
+      id: editing?.id ?? `ben-${Date.now()}`,
+      name,
+      relationship: form.relationship,
+      type: form.type,
+      allocation,
+      dob: form.dob || undefined,
+      ssnLast4: form.ssnLast4 || undefined,
+      email: form.email || undefined,
+      phone: form.phone || undefined,
+      address: form.address || undefined,
+      note: form.note || undefined,
     }
+    const next = editing
+      ? beneficiaries.map((b) => (b.id === editing.id ? record : b))
+      : [...beneficiaries, record]
 
-    const total = next.reduce((s, b) => s + b.allocation, 0)
-    if (total !== 100) {
-      addToast('error', `Allocations must total 100% (currently ${total}%)`)
+    const primarySum = next.filter((b) => b.type === 'primary').reduce((s, b) => s + b.allocation, 0)
+    if (primarySum !== 100) {
+      addToast('error', `Primary shares must total 100% (currently ${primarySum}%)`)
       return
     }
-
     updateBeneficiaries(next)
     addToast('success', 'Beneficiaries saved')
-    setEditModal(null)
-    setAddModal(false)
+    setModalOpen(false)
   }
 
   const handleRemove = () => {
     if (!removeId) return
     const next = beneficiaries.filter((b) => b.id !== removeId)
-    if (next.length === 0) {
-      addToast('error', 'You must have at least one beneficiary')
+    if (next.filter((b) => b.type === 'primary').length === 0) {
+      addToast('error', 'You must have at least one primary beneficiary')
       setRemoveId(null)
       return
     }
@@ -79,100 +135,100 @@ export function BeneficiariesPage() {
   }
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <PageHeader
-          className="mb-0"
-          title="Beneficiaries"
-          description="Manage who receives your policy benefit."
-        />
-        <Button onClick={openAdd}>
-          <Plus className="h-4 w-4" />
+    <div className="animate-fade-in space-y-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">
+            Who you're protecting
+          </p>
+          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+            Beneficiaries
+          </h1>
+          <p className="mt-2 text-base leading-6 text-[#4D5950]">
+            Designate who receives your policy payout. Primary shares must total 100%. Contingent
+            beneficiaries receive the payout if no primary is living.
+          </p>
+        </div>
+        <button
+          onClick={openAdd}
+          className="flex h-9 items-center gap-1.5 rounded-full bg-[#FF2200] px-4 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00]"
+        >
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
           Add beneficiary
-        </Button>
+        </button>
       </div>
 
-      {/* Allocation visual */}
-      <Card>
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">Total allocation</span>
-          <span
-            className={`font-bold ${totalAllocation === 100 ? 'text-lifecor-success' : 'text-red-500'}`}
-          >
-            {totalAllocation}%
-          </span>
-        </div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-gray-100">
-          <div
-            className={`h-full rounded-full transition-all ${totalAllocation === 100 ? 'bg-lifecor-orange' : 'bg-red-400'}`}
-            style={{ width: `${Math.min(totalAllocation, 100)}%` }}
-          />
-        </div>
-        {totalAllocation !== 100 && (
-          <p className="form-hint mt-2 text-red-600">Allocations must total exactly 100%</p>
-        )}
-      </Card>
-
-      <div className="space-y-3">
-        {beneficiaries.map((b) => (
-          <Card key={b.id}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="rounded-full bg-gray-100 p-3">
-                  <User className="h-5 w-5 text-gray-500" />
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900">{b.name}</p>
-                  <p className="text-sm text-gray-500">
-                    {b.relationship} · {b.type}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="metric-value">{b.allocation}%</span>
-                <div className="flex gap-2">
-                  <Button variant="outline" className="!px-3 !py-1.5 text-xs" onClick={() => openEdit(b)}>
-                    Edit
-                  </Button>
-                  <button
-                    onClick={() => setRemoveId(b.id)}
-                    className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Card>
-        ))}
+      {/* Allocation cards */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <AllocationCard
+          label="Primary allocation"
+          total={primaryTotal}
+          caption="Receives payout first"
+        />
+        <AllocationCard
+          label="Contingent allocation"
+          total={contingentTotal}
+          caption="Receives if no primary lives"
+        />
       </div>
 
-      <button
-        onClick={() => navigate('/jessica')}
-        className="flex items-center gap-2 text-sm text-lifecor-orange hover:underline"
-      >
-        <HelpCircle className="h-4 w-4" />
-        Not sure how this works? Ask Jessica
-      </button>
+      {/* Primary beneficiaries */}
+      <section>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+          Primary beneficiaries
+        </h2>
+        <div className="mt-3 space-y-3">
+          {primary.map((b) => (
+            <BeneficiaryCard
+              key={b.id}
+              b={b}
+              onEdit={() => openEdit(b)}
+              onRemove={() => setRemoveId(b.id)}
+            />
+          ))}
+          {primary.length === 0 && (
+            <EmptyRow text="Add a primary beneficiary to receive your payout." />
+          )}
+        </div>
+      </section>
 
-      <BeneficiaryFormModal
-        open={!!editModal || addModal}
-        onClose={() => {
-          setEditModal(null)
-          setAddModal(false)
-        }}
-        form={form}
-        setForm={setForm}
-        onSave={saveBeneficiary}
-        title={editModal ? 'Edit beneficiary' : 'Add beneficiary'}
-      />
+      {/* Contingent beneficiaries */}
+      <section>
+        <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+          Contingent beneficiaries
+        </h2>
+        <div className="mt-3 space-y-3">
+          {contingent.map((b) => (
+            <BeneficiaryCard
+              key={b.id}
+              b={b}
+              onEdit={() => openEdit(b)}
+              onRemove={() => setRemoveId(b.id)}
+            />
+          ))}
+          {contingent.length === 0 && (
+            <EmptyRow text="Add a contingent beneficiary as a safety net." />
+          )}
+        </div>
+      </section>
+
+      {modalOpen && (
+        <BeneficiaryModal
+          form={form}
+          setForm={setForm}
+          editing={!!editing}
+          onClose={() => setModalOpen(false)}
+          onSave={save}
+        />
+      )}
 
       <ConfirmModal
         open={!!removeId}
         onClose={() => setRemoveId(null)}
         onConfirm={handleRemove}
         title="Remove beneficiary"
-        message="Are you sure? You'll need to reallocate the remaining percentage to total 100%."
+        message="Are you sure? You'll need to reallocate the remaining percentage so primary shares total 100%."
         confirmLabel="Remove"
         danger
       />
@@ -180,101 +236,368 @@ export function BeneficiariesPage() {
   )
 }
 
-function BeneficiaryFormModal({
-  open,
-  onClose,
-  form,
-  setForm,
-  onSave,
-  title,
+function AllocationCard({
+  label,
+  total,
+  caption,
 }: {
-  open: boolean
-  onClose: () => void
-  form: Partial<Beneficiary>
-  setForm: (f: Partial<Beneficiary>) => void
-  onSave: () => void
-  title: string
+  label: string
+  total: number
+  caption: string
+}) {
+  const balanced = total === 100 || total === 0
+  return (
+    <div className={cn(cardClass, 'p-5')}>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">
+            {label}
+          </p>
+          <p className="mt-1 font-display text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#0A140E]">
+            {total}%
+          </p>
+          <p className="mt-0.5 text-xs leading-4 text-[#4D5950]">{caption}</p>
+        </div>
+        <span
+          className={cn(
+            'flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium',
+            balanced
+              ? 'bg-[rgba(204,221,204,0.6)] text-[#163824]'
+              : 'bg-amber-50 text-lifecor-warning',
+          )}
+        >
+          {balanced ? (
+            <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          ) : (
+            <span className="h-1.5 w-1.5 rounded-full bg-lifecor-warning" />
+          )}
+          {balanced ? 'Balanced' : 'Needs 100%'}
+        </span>
+      </div>
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#ECE7DD]">
+        <div
+          className="h-full rounded-full bg-[#163824] transition-all"
+          style={{ width: `${Math.min(total, 100)}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
+function BeneficiaryCard({
+  b,
+  onEdit,
+  onRemove,
+}: {
+  b: Beneficiary
+  onEdit: () => void
+  onRemove: () => void
 }) {
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={title}
-      size="md"
-      footer={
-        <>
-          <Button variant="outline" className="w-full sm:w-auto" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button className="w-full sm:min-w-[8rem] sm:w-auto" onClick={onSave}>
-            Save beneficiary
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-6">
-        <div className="space-y-5 rounded-lg border border-gray-100 bg-gray-50/40 p-4">
-          <p className="form-section-title">Personal details</p>
-          <Field label="Full name" value={form.name ?? ''} onChange={(v) => setForm({ ...form, name: v })} />
-          <Field
-            label="Relationship"
-            value={form.relationship ?? ''}
-            onChange={(v) => setForm({ ...form, relationship: v })}
-          />
+    <div className={cn(cardClass, 'p-5')}>
+      <div className="flex items-start gap-4">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#163824] font-display text-base font-semibold text-[#F9F5EA]">
+          {b.name
+            .split(' ')
+            .map((n) => n[0])
+            .join('')}
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+              {b.name}
+            </p>
+            <span className="rounded-full bg-[#ECE7DD] px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(10,20,14,0.7)]">
+              {b.relationship}
+            </span>
+            <span className="flex items-center gap-1 rounded-full bg-[rgba(244,102,34,0.15)] px-2 py-0.5 text-[10px] font-semibold tracking-[0.5px] text-[#FF2200] uppercase">
+              <Star className="h-3 w-3" strokeWidth={1.5} /> {b.type}
+            </span>
+          </div>
+
+          <div className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+            <Field
+              icon={<Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              label="DOB"
+              value={b.dob ? formatDate(b.dob) : '-'}
+            />
+            <Field
+              icon={<Shield className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              label="SSN"
+              value={b.ssnLast4 ? `•••-••-${b.ssnLast4}` : '-'}
+            />
+            <Field
+              icon={<Mail className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              label="Email"
+              value={b.email ?? '-'}
+            />
+            <Field
+              icon={<Phone className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              label="Phone"
+              value={b.phone ?? '-'}
+            />
+            <Field
+              icon={<MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              label="Address"
+              value={b.address ?? '-'}
+              wide
+            />
+          </div>
+
+          {b.note && (
+            <p className="mt-3 rounded-xl bg-[rgba(236,231,221,0.6)] px-3 py-2 text-xs leading-4 text-[rgba(10,20,14,0.7)]">
+              {b.note}
+            </p>
+          )}
         </div>
 
-        <div className="space-y-5 rounded-lg border border-gray-100 p-4">
-          <div>
-            <p className="form-section-title">Beneficiary type</p>
-            <p className="form-section-lead">Primary beneficiaries receive proceeds first.</p>
-          </div>
-          <div>
-            <label className="form-label">Type</label>
-            <select
-              value={form.type ?? 'primary'}
-              onChange={(e) => setForm({ ...form, type: e.target.value as 'primary' | 'contingent' })}
-              className="form-input"
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <span className="font-display text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#FF2200]">
+            {b.allocation}%
+          </span>
+          <div className="flex gap-1">
+            <button
+              onClick={onEdit}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-[rgba(236,231,221,0.6)]"
+              aria-label="Edit"
             >
-              <option value="primary">Primary</option>
-              <option value="contingent">Contingent</option>
-            </select>
+              <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
+            <button
+              onClick={onRemove}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-red-50 hover:text-red-500"
+              aria-label="Remove"
+            >
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </button>
           </div>
-          <Field
-            label="Allocation %"
-            type="number"
-            value={String(form.allocation ?? '')}
-            onChange={(v) => setForm({ ...form, allocation: Number(v) })}
-            hint="Primary and contingent beneficiaries must total 100%."
-          />
         </div>
       </div>
-    </Modal>
+    </div>
   )
 }
 
 function Field({
+  icon,
+  label,
+  value,
+  wide,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+  wide?: boolean
+}) {
+  return (
+    <div className={cn('flex items-center gap-1.5', wide && 'sm:col-span-2')}>
+      <span className="shrink-0 text-[rgba(22,56,36,0.7)]">{icon}</span>
+      <span className="text-[10px] font-semibold tracking-[0.5px] text-[#4D5950] uppercase">
+        {label}
+      </span>
+      <span className="pl-1 truncate text-xs leading-4 text-[rgba(10,20,14,0.85)]">{value}</span>
+    </div>
+  )
+}
+
+function EmptyRow({ text }: { text: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-[20px] border border-dashed border-[#DCD7CD] bg-[rgba(253,252,248,0.5)] px-6 py-6 text-sm leading-5 text-[#4D5950]">
+      <UserPlus className="h-4 w-4 shrink-0 text-[#4D5950]" strokeWidth={1.75} />
+      {text}
+    </div>
+  )
+}
+
+const modalInputClass =
+  'h-[41.6px] w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 text-sm text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15'
+
+const modalLabelClass =
+  'mb-1.5 block text-[11.2px] font-semibold leading-[17px] tracking-[1.344px] text-[#4D5950] uppercase'
+
+function BeneficiaryModal({
+  form,
+  setForm,
+  editing,
+  onClose,
+  onSave,
+}: {
+  form: FormState
+  setForm: (f: FormState) => void
+  editing: boolean
+  onClose: () => void
+  onSave: () => void
+}) {
+  const set = (k: keyof FormState, v: string) => setForm({ ...form, [k]: v })
+
+  return (
+    <ModalOverlay onClose={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative my-auto flex max-h-[min(90vh,815px)] w-full max-w-[672px] flex-col overflow-hidden rounded-3xl bg-[#FDFCF8] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-[#DCD7CD]/70 px-6 py-4"
+          style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <Shield className="h-5 w-5 shrink-0 text-[#FF2200]" strokeWidth={1.75} />
+            <div className="min-w-0">
+              <h3 className="font-display text-lg font-normal leading-7 tracking-[-0.45px] text-[#F9F5EA]">
+                {editing ? 'Edit beneficiary' : 'Add beneficiary'}
+              </h3>
+              <p className="text-xs leading-4 text-[rgba(249,245,234,0.7)]">
+                All fields are encrypted and used only for policy administration.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#F9F5EA] transition hover:bg-white/20"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-2">
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            <ModalField label="First name" value={form.firstName} onChange={(v) => set('firstName', v)} />
+            <ModalField label="Last name" value={form.lastName} onChange={(v) => set('lastName', v)} />
+            <ModalField
+              label="Relationship"
+              value={form.relationship}
+              onChange={(v) => set('relationship', v)}
+            />
+            <ModalField
+              label="Date of birth"
+              type="date"
+              value={form.dob}
+              onChange={(v) => set('dob', v)}
+            />
+            <ModalField
+              label="SSN (last 4)"
+              value={form.ssnLast4}
+              onChange={(v) => set('ssnLast4', v)}
+              placeholder="1234"
+            />
+            <ModalField
+              label="Share (%)"
+              type="number"
+              value={form.share}
+              onChange={(v) => set('share', v)}
+              placeholder="0"
+            />
+            <ModalField
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={(v) => set('email', v)}
+            />
+            <ModalField
+              label="Phone"
+              type="tel"
+              value={form.phone}
+              onChange={(v) => set('phone', v)}
+            />
+            <div className="sm:col-span-2">
+              <ModalField
+                label="Mailing address"
+                value={form.address}
+                onChange={(v) => set('address', v)}
+                placeholder="Street, City, State ZIP"
+              />
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <p className={modalLabelClass}>Designation</p>
+            <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+              {(['primary', 'contingent'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => set('type', t)}
+                  className={cn(
+                    'rounded-2xl border px-4 py-3 text-left transition',
+                    form.type === t
+                      ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)]'
+                      : 'border-[#DCD7CD] bg-[#F9F3E6] hover:border-[#DCD7CD]',
+                  )}
+                >
+                  <p className="text-sm font-medium capitalize leading-5 text-[#0A140E]">{t}</p>
+                  <p className="text-[11px] leading-4 text-[#4D5950]">
+                    {t === 'primary' ? 'Receives payout first' : 'Receives if no primary lives'}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <p className={modalLabelClass}>Notes (optional)</p>
+            <textarea
+              rows={2}
+              value={form.note}
+              onChange={(e) => set('note', e.target.value)}
+              placeholder="Any special instructions or preferred contact method."
+              className="min-h-[61.6px] w-full resize-none rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15"
+            />
+          </div>
+
+          {/* Footer */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCD7CD]/70 pt-4 pb-6">
+            <p className="max-w-[382px] text-xs leading-4 text-[#4D5950]">
+              You can update beneficiaries anytime. Changes take effect immediately.
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onClose}
+                className="flex h-[37.6px] items-center justify-center rounded-full border border-[#DCD7CD] px-4 text-sm text-[#0A140E] transition hover:bg-[#F9F3E6]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={onSave}
+                className="flex h-[37.6px] items-center justify-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00]"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalOverlay>
+  )
+}
+
+function ModalField({
   label,
   value,
   onChange,
   type = 'text',
-  hint,
+  placeholder,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   type?: string
-  hint?: string
+  placeholder?: string
 }) {
   return (
     <div>
-      <label className="form-label">{label}</label>
+      <label className={modalLabelClass}>{label}</label>
       <input
         type={type}
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="form-input"
+        className={modalInputClass}
       />
-      {hint ? <p className="form-hint">{hint}</p> : null}
     </div>
   )
 }

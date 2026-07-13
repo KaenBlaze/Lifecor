@@ -5,42 +5,76 @@ import {
   CheckCircle,
   Clock,
   Download,
-  FileText,
+  PenLine,
   Shield,
-  XCircle,
+  Sparkles,
 } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { FormSection } from '@/components/ui/FormSection'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { Stepper } from '@/components/ui/Stepper'
 import { Toggle } from '@/components/ui/Toggle'
 import { UnderwritingProgress } from '@/components/ui/UnderwritingProgress'
 import { useApp } from '@/context/AppContext'
 import {
-  calculateCoverageFromPremium,
+  AUTHORIZATIONS,
+  COVERAGE_GOALS,
+  DEFAULT_NEED_INPUTS,
+  DEFAULT_OFFSET_INPUTS,
+  HEALTH_FLOW,
+  UNDERWRITING_CHECKS,
+  calculateCoverageNeed,
   calculatePremium,
   formatCurrency,
   formatDate,
-  HEALTH_QUESTIONS,
-  UNDERWRITING_CHECKS,
+  suggestTermLength,
 } from '@/data/mock'
+import type { CoverageNeedInputs, CoverageOffsetInputs, HealthQuestion } from '@/data/mock'
 import type { Policy } from '@/types'
 
-const STEPS = ['Quote Inputs', 'Personal Info', 'Health', 'Review']
+const STEPS = ['Goal', 'Calculator', 'Plan', 'Your Info', 'Health', 'Beneficiaries', 'Authorize', 'Payment']
+
+type Phase = 'form' | 'processing' | 'decision' | 'done'
+
+const NEED_FIELDS: { key: keyof CoverageNeedInputs; label: string }[] = [
+  { key: 'annualIncome', label: 'Annual income' },
+  { key: 'mortgageBalance', label: 'Mortgage balance' },
+  { key: 'otherDebts', label: 'Other debts' },
+  { key: 'educationExpenses', label: 'Education / family expenses' },
+  { key: 'finalExpenses', label: 'Final expenses' },
+]
+
+const OFFSET_FIELDS: { key: keyof CoverageOffsetInputs; label: string }[] = [
+  { key: 'existingLife', label: 'Existing life insurance' },
+  { key: 'employerCoverage', label: 'Employer-provided coverage' },
+  { key: 'savings', label: 'Savings available' },
+  { key: 'investments', label: 'Investments available' },
+  { key: 'otherProtection', label: 'Other household protection' },
+]
 
 export function AddCoveragePage() {
-  const { user, policies, beneficiaries, paymentMethod, addPolicy, addToast } = useApp()
+  const { user, beneficiaries, paymentMethod, addPolicy, addToast } = useApp()
   const navigate = useNavigate()
+  const [phase, setPhase] = useState<Phase>('form')
   const [step, setStep] = useState(0)
-  const [processing, setProcessing] = useState(false)
-  const [subStep, setSubStep] = useState<'form' | 'processing' | 'decision' | 'payment' | 'done'>('form')
 
-  const [quoteAge, setQuoteAge] = useState(user.age)
-  const [quoteState, setQuoteState] = useState(user.state)
-  const [personalInfo, setPersonalInfo] = useState({
+  // Step 0 - goal
+  const [goal, setGoal] = useState('income')
+  const selectedGoal = COVERAGE_GOALS.find((g) => g.key === goal) ?? COVERAGE_GOALS[0]
+
+  // Step 1 - calculator
+  const [needs, setNeeds] = useState<CoverageNeedInputs>(DEFAULT_NEED_INPUTS)
+  const [offsets, setOffsets] = useState<CoverageOffsetInputs>(DEFAULT_OFFSET_INPUTS)
+  const calc = useMemo(() => calculateCoverageNeed(needs, offsets), [needs, offsets])
+  const [coverage, setCoverage] = useState(500000)
+  const [termLength, setTermLength] = useState(suggestTermLength(user.age))
+  const [monthlyBudget, setMonthlyBudget] = useState('')
+  const [calcApplied, setCalcApplied] = useState(false)
+
+  // Step 2 - plan
+  const [tobacco, setTobacco] = useState(user.tobacco)
+
+  // Step 3 - personal info
+  const [info, setInfo] = useState({
     name: user.name,
     email: user.email,
     phone: user.phone,
@@ -52,810 +86,957 @@ export function AddCoveragePage() {
     gender: user.gender,
     ssn: '***-**-1234',
   })
-  const [coverage, setCoverage] = useState(500000)
-  const [termLength, setTermLength] = useState(20)
-  const [tobacco, setTobacco] = useState(user.tobacco)
-  const [preferredPayment, setPreferredPayment] = useState(
-    calculatePremium(500000, user.age, user.tobacco),
-  )
-  const [healthAnswers, setHealthAnswers] = useState<boolean[]>(
-    HEALTH_QUESTIONS.map(() => false),
-  )
-  const [healthIndex, setHealthIndex] = useState(0)
+
+  // Step 4 - health (adaptive)
+  const [healthQueue, setHealthQueue] = useState<HealthQuestion[]>(HEALTH_FLOW)
+  const [hIdx, setHIdx] = useState(0)
+  const [, setAnswers] = useState<Record<string, string | boolean>>({})
+  const [measure, setMeasure] = useState({ feet: '5', inches: '10', weight: '175' })
+  /** Prevents double-clicks from answering the current and next question in one gesture. */
+  const healthAnswerLock = useRef(false)
+
+  // Step 5 - beneficiaries & ownership
   const [useSameBeneficiaries, setUseSameBeneficiaries] = useState(true)
-  const [issuedPolicyNumber, setIssuedPolicyNumber] = useState('')
-  const [issuedEffectiveDate, setIssuedEffectiveDate] = useState('')
+  const [owner, setOwner] = useState('self')
+  const [payer, setPayer] = useState('self')
 
-  const activeCoverage = policies
-    .filter((p) => p.status === 'Active')
-    .reduce((sum, p) => sum + p.faceAmount, 0)
+  // Step 6 - authorizations & e-signature
+  const [auths, setAuths] = useState<Record<string, boolean>>({})
+  const [signature, setSignature] = useState('')
 
-  const premium = calculatePremium(coverage, quoteAge, tobacco)
-  const minPayment = calculatePremium(100000, quoteAge, tobacco)
-  const maxPayment = calculatePremium(1000000, quoteAge, tobacco)
+  // Step 7 - payment
+  const [billingFrequency, setBillingFrequency] = useState<'Monthly' | 'Quarterly' | 'Annually'>('Monthly')
+  const [autopay, setAutopay] = useState(true)
+  const [paymentAuthorized, setPaymentAuthorized] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleCoverageChange = (value: number) => {
-    setCoverage(value)
-    setPreferredPayment(calculatePremium(value, quoteAge, tobacco))
+  const [issued, setIssued] = useState<Policy | null>(null)
+
+  const age = user.age
+  const premium = calculatePremium(coverage, age, tobacco)
+  const allAuthsChecked = AUTHORIZATIONS.every((a) => auths[a.id])
+  const currentHealth = healthQueue[hIdx]
+
+  const applyRecommended = () => {
+    setCoverage(calc.recommended)
+    setCalcApplied(true)
   }
 
-  const handlePreferredPaymentChange = (value: number) => {
-    setPreferredPayment(value)
-    setCoverage(calculateCoverageFromPremium(value, quoteAge, tobacco))
-  }
+  const answerHealth = (value: string | boolean) => {
+    // A second click from a double-tap can land on the newly rendered next
+    // question and advance twice. Lock until the pointer cycle settles.
+    if (healthAnswerLock.current) return
+    healthAnswerLock.current = true
+    window.setTimeout(() => {
+      healthAnswerLock.current = false
+    }, 320)
 
-  const handleQuoteAgeChange = (age: number) => {
-    setQuoteAge(age)
-    const nextPremium = calculatePremium(coverage, age, tobacco)
-    setPreferredPayment(nextPremium)
-  }
+    const q = healthQueue[hIdx]
+    if (!q) {
+      healthAnswerLock.current = false
+      return
+    }
 
-  const handleTobaccoChange = (value: boolean) => {
-    setTobacco(value)
-    const nextPremium = calculatePremium(coverage, quoteAge, value)
-    setPreferredPayment(nextPremium)
-  }
+    setAnswers((prev) => ({ ...prev, [q.id]: value }))
 
-  const handleHealthAnswer = (answer: boolean) => {
-    const next = [...healthAnswers]
-    next[healthIndex] = answer
-    setHealthAnswers(next)
-    if (healthIndex < HEALTH_QUESTIONS.length - 1) {
-      setHealthIndex(healthIndex + 1)
+    let nextQueue = healthQueue
+    if (q.kind === 'yesno' && value === true && q.followUps?.length) {
+      const alreadyInserted = healthQueue.some((item) => item.id === q.followUps![0].id)
+      if (!alreadyInserted) {
+        // Cap total screens under 40 even when adaptive follow-ups insert.
+        const room = Math.max(0, 39 - healthQueue.length)
+        const toInsert = q.followUps.slice(0, room)
+        if (toInsert.length) {
+          nextQueue = [
+            ...healthQueue.slice(0, hIdx + 1),
+            ...toInsert,
+            ...healthQueue.slice(hIdx + 1),
+          ]
+          setHealthQueue(nextQueue)
+        }
+      }
+    }
+
+    // Advance exactly one question (functional update avoids stale +2 races).
+    if (hIdx + 1 < nextQueue.length) {
+      setHIdx((i) => i + 1)
     } else {
-      setStep(3)
+      setStep(5)
     }
   }
 
-  const runProcessing = () => {
-    setSubStep('processing')
+  const goNext = () => {
+    if (step === 1 && !calcApplied) return applyRecommended()
+    if (step === 6) {
+      if (!allAuthsChecked) return addToast('error', 'Please review and accept all authorizations')
+      if (signature.trim().length < 3) return addToast('error', 'Please type your full name to sign')
+    }
+    if (step === 7) return submit()
+    setStep((s) => s + 1)
   }
 
-  const handleProcessingComplete = () => {
-    setSubStep('decision')
+  const goBack = () => {
+    if (step === 0) return navigate(-1)
+    if (step === 4 && hIdx > 0) return setHIdx((i) => i - 1)
+    setStep((s) => s - 1)
   }
 
-  const handleConfirm = async () => {
-    setSubStep('payment')
+  const submit = async () => {
+    if (!paymentAuthorized) return addToast('error', 'Please authorize the first payment')
+    setSubmitting(true)
+    await new Promise((r) => setTimeout(r, 600))
+    setSubmitting(false)
+    setPhase('processing')
   }
 
-  const handlePayment = async () => {
-    setProcessing(true)
-    await new Promise((r) => setTimeout(r, 1500))
+  const finalize = () => {
     const policyNumber = `POL-${1000 + Math.floor(Math.random() * 9000)}`
     const newPolicy: Policy = {
       policyNumber,
-      product: 'Simplified Issue Life',
+      product: selectedGoal.product,
       faceAmount: coverage,
       monthlyPremium: premium,
       termLength,
       issueDate: new Date().toISOString().split('T')[0],
       status: 'Active',
       issueType: 'Simplified',
-      paymentMode: 'Monthly',
+      paymentMode: billingFrequency,
       benefits: 'Level Benefit',
     }
     addPolicy(newPolicy)
-    setIssuedPolicyNumber(policyNumber)
-    setIssuedEffectiveDate(newPolicy.issueDate)
-    setProcessing(false)
-    setSubStep('done')
-    addToast('success', 'Coverage added successfully!')
+    setIssued(newPolicy)
+    setPhase('done')
+    addToast('success', 'Your coverage is active!')
   }
 
-  if (subStep === 'done') {
+  // ── Processing ──
+  if (phase === 'processing') {
+    return <UnderwritingProgress onComplete={() => setPhase('decision')} applicantName={info.name} />
+  }
+
+  // ── Decision ──
+  if (phase === 'decision') {
     return (
-      <div className="mx-auto w-full max-w-2xl animate-fade-in space-y-6 py-4">
+      <div className="mx-auto max-w-3xl animate-fade-in space-y-5 py-2">
         <div className="text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-orange-50">
-            <CheckCircle className="h-9 w-9 text-lifecor-success" />
-          </div>
-          <h1 className="page-title">You're covered!</h1>
-          <p className="page-lead mx-auto">
-            Your new policy is active. Review your summary below or go straight to your dashboard.
-          </p>
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Underwriting decision</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.75px] text-[#163824]">Instantly Eligible</h1>
+          <p className="mt-1 text-sm text-[#4D5950]">Your application was approved using verified data and risk rules.</p>
         </div>
-
-        <Card className="overflow-hidden p-0">
-          <div className="grid gap-px bg-gray-100 sm:grid-cols-2">
-            <div className="bg-white p-6">
-              <p className="metric-label">Coverage amount</p>
-              <p className="metric-value-lg mt-1">{formatCurrency(coverage)}</p>
-              <p className="form-hint mt-1">{termLength}-year Simplified Issue Life</p>
-            </div>
-            <div className="bg-white p-6">
-              <p className="metric-label">Monthly premium</p>
-              <p className="metric-value-lg metric-value-accent mt-1">{formatCurrency(premium)}</p>
-              <p className="form-hint mt-1">Locked at issue</p>
-            </div>
+        <Panel>
+          <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Automated underwriting results</h3>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {UNDERWRITING_CHECKS.map((c) => (
+              <div key={c.name} className="rounded-2xl border border-[rgba(220,215,205,0.7)] bg-[#F9F3E6] p-3 text-center">
+                {c.status === 'passed' ? <CheckCircle className="mx-auto h-5 w-5 text-lifecor-success" /> : <Clock className="mx-auto h-5 w-5 text-lifecor-warning" />}
+                <p className="mt-2 text-xs font-medium text-[#0A140E]">{c.name}</p>
+                <p className={`text-xs ${c.status === 'passed' ? 'text-lifecor-success' : 'text-lifecor-warning'}`}>{c.status === 'passed' ? 'Passed' : 'Review'}</p>
+              </div>
+            ))}
           </div>
-
-          <div className="border-t border-gray-100 p-6">
-            <h2 className="form-section-title">Policy summary</h2>
-            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-              <div className="rounded-lg bg-lifecor-cream/40 px-4 py-3">
-                <dt className="metric-label">Policy number</dt>
-                <dd className="mt-1 font-semibold text-gray-900">{issuedPolicyNumber}</dd>
-              </div>
-              <div className="rounded-lg bg-lifecor-cream/40 px-4 py-3">
-                <dt className="metric-label">Effective date</dt>
-                <dd className="mt-1 font-semibold text-gray-900">
-                  {issuedEffectiveDate ? formatDate(issuedEffectiveDate) : formatDate(new Date().toISOString().split('T')[0])}
-                </dd>
-              </div>
-              <div className="rounded-lg bg-lifecor-cream/40 px-4 py-3">
-                <dt className="metric-label">Next payment</dt>
-                <dd className="mt-1 font-semibold text-gray-900">
-                  {formatCurrency(premium)} on {formatDate(paymentMethod.nextPaymentDate)}
-                </dd>
-                <dd className="form-hint mt-0.5">
-                  {paymentMethod.brand} ••{paymentMethod.last4}
-                  {paymentMethod.autopay ? ' · Autopay on' : ''}
-                </dd>
-              </div>
-              <div className="rounded-lg bg-lifecor-cream/40 px-4 py-3">
-                <dt className="metric-label">Coverage amount</dt>
-                <dd className="mt-1 font-semibold text-gray-900">{formatCurrency(coverage)}</dd>
-              </div>
-            </dl>
+        </Panel>
+        <div className="rounded-[20px] bg-[#163824] p-6 text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SummaryTile label="Coverage" value={formatCurrency(coverage)} />
+            <SummaryTile label="Premium" value={`${formatCurrency(premium)}/mo`} accent />
+            <SummaryTile label="Term" value={`${termLength} years`} />
+            <SummaryTile label="Issue type" value="Simplified" />
           </div>
-        </Card>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Button variant="secondary" className="w-full" onClick={() => navigate('/coverage')}>
-            <Shield className="h-4 w-4" />
-            View policy
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => addToast('info', 'Downloading policy contract...')}
-          >
-            <Download className="h-4 w-4" />
-            Download policy
-          </Button>
         </div>
-
-        <Card className="bg-lifecor-cream/50 p-6">
-          <h2 className="form-section-title">What happens next</h2>
-          <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-gray-600">
-            <li className="flex gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-              Your policy documents will be available in My Coverage within 24 hours.
-            </li>
-            <li className="flex gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-              First payment of {formatCurrency(premium)} will process on your card ending in 4242.
-            </li>
-            <li className="flex gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-              Existing beneficiaries carry over unless you update them.
-            </li>
-          </ul>
-        </Card>
-
-        <Button className="w-full" onClick={() => navigate('/')}>
-          Go to dashboard
-        </Button>
+        <OrangeButton className="w-full justify-center" onClick={finalize}>
+          Continue to confirmation <ArrowRight className="h-4 w-4" />
+        </OrangeButton>
       </div>
     )
   }
 
-  if (subStep === 'processing') {
+  // ── Confirmation ──
+  if (phase === 'done' && issued) {
     return (
-      <UnderwritingProgress
-        onComplete={handleProcessingComplete}
-        applicantName={personalInfo.name}
-      />
+      <div className="mx-auto max-w-2xl animate-fade-in space-y-5 py-4 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ECE7DD]">
+          <CheckCircle className="h-9 w-9 text-[#163824]" />
+        </div>
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#0A140E]">You're covered!</h1>
+          <p className="mt-1 text-sm text-[#4D5950]">Your new policy is active. Faster. Smarter. Easier.</p>
+        </div>
+        <Panel className="text-left">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SummaryTile label="Coverage amount" value={formatCurrency(issued.faceAmount)} dark />
+            <SummaryTile label="Monthly premium" value={`${formatCurrency(issued.monthlyPremium)} locked`} dark />
+            <SummaryTile label="Policy number" value={issued.policyNumber} dark />
+            <SummaryTile label="Effective date" value={formatDate(issued.issueDate)} dark />
+          </div>
+        </Panel>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Button variant="outline" className="w-full" onClick={() => navigate('/policy')}><Shield className="h-4 w-4" /> View policy</Button>
+          <Button variant="outline" className="w-full" onClick={() => addToast('info', 'Downloading policy contract...')}><Download className="h-4 w-4" /> Download policy</Button>
+        </div>
+        <OrangeButton className="w-full justify-center" onClick={() => navigate('/')}>Go to dashboard</OrangeButton>
+      </div>
     )
   }
 
-  if (subStep === 'decision' || subStep === 'payment') {
-    if (subStep === 'payment') {
-      return (
-        <div className="mx-auto w-full max-w-3xl animate-fade-in space-y-6">
-          <PageHeader
-            title="Payment setup"
-            description="Review your billing details and activate your new coverage."
-          />
+  // ── Form ──
+  return (
+    <div className="animate-fade-in mx-auto max-w-[1152px] space-y-8 py-2">
+      <Header />
 
-          <div className="grid gap-6 lg:grid-cols-5">
-            <div className="space-y-4 lg:col-span-3">
-              <Card className="p-6">
-                <h2 className="text-sm font-semibold text-gray-900">Payment method on file</h2>
-                <div className="mt-4 flex items-center gap-4 rounded-lg border border-gray-100 bg-gray-50/50 p-4">
-                  <div className="rounded-lg bg-white p-2 shadow-sm">
-                    <Shield className="h-5 w-5 text-lifecor-navy" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900">Visa ending in 4242</p>
-                    <p className="text-sm text-gray-500">Expires 08/28 · John Doe</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-xs text-gray-500">
-                  Your card will be charged today for the first monthly premium. Future payments
-                  follow your existing autopay schedule.
-                </p>
-              </Card>
-
-              <Card className="p-6">
-                <h2 className="text-sm font-semibold text-gray-900">Billing agreement</h2>
-                <ul className="mt-3 space-y-2 text-sm text-gray-600">
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-                    Monthly premium of {formatCurrency(premium)} is locked at issue and will not
-                    increase.
-                  </li>
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-                    Autopay can be managed anytime from the Payments page.
-                  </li>
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-                    30-day free look period applies from your issue date.
-                  </li>
-                </ul>
-              </Card>
-            </div>
-
-            <Card className="h-fit border-lifecor-navy/10 p-6 lg:col-span-2">
-              <h2 className="text-sm font-semibold text-gray-900">Order summary</h2>
-              <dl className="mt-4 space-y-3 text-sm">
-                <div className="flex justify-between border-b border-gray-50 pb-3">
-                  <dt className="text-gray-500">Coverage</dt>
-                  <dd className="font-medium">{formatCurrency(coverage)}</dd>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 pb-3">
-                  <dt className="text-gray-500">Term</dt>
-                  <dd>{termLength} years</dd>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 pb-3">
-                  <dt className="text-gray-500">Issue type</dt>
-                  <dd>Simplified</dd>
-                </div>
-                <div className="flex justify-between pt-1">
-                  <dt className="text-gray-500">Due today</dt>
-                  <dd className="font-serif text-xl font-bold text-lifecor-orange">
-                    {formatCurrency(premium)}
-                  </dd>
-                </div>
-              </dl>
-              <Button loading={processing} className="mt-6 w-full" onClick={handlePayment}>
-                Confirm & activate coverage
-              </Button>
-            </Card>
-          </div>
-        </div>
-      )
-    }
-
-    return (
-      <div className="animate-fade-in space-y-6">
-        <PageHeader
-          title="Underwriting Decision"
-          description="Your application has been evaluated using verified data and risk rules."
-        />
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <Card>
-              <h3 className="mb-4 text-sm font-semibold text-gray-900">Automated Underwriting Results</h3>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {UNDERWRITING_CHECKS.map((check) => (
+      {/* Stepper */}
+      <div>
+        <div className="flex items-start">
+          {STEPS.map((label, i) => {
+            const done = i < step
+            const active = i === step
+            return (
+              <Fragment key={label}>
+                <div className="flex min-w-0 flex-col items-center">
                   <div
-                    key={check.name}
-                    className="rounded-lg border border-gray-100 p-3 text-center"
+                    className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                      done
+                        ? 'bg-[#163824] text-[#F9F5EA]'
+                        : active
+                          ? 'bg-[#FF2200] text-[#FCFCFC] shadow-[0px_2.2px_6.6px_rgba(15,25,18,0.06),0px_26.4px_52.8px_-22px_rgba(15,25,18,0.18)] scale-[1.1]'
+                          : 'bg-[#ECE7DD] text-[#4D5950]'
+                    }`}
                   >
-                    {check.status === 'passed' ? (
-                      <CheckCircle className="mx-auto h-5 w-5 text-lifecor-success" />
-                    ) : (
-                      <Clock className="mx-auto h-5 w-5 text-lifecor-warning" />
-                    )}
-                    <p className="mt-2 text-xs font-medium text-gray-900">{check.name}</p>
-                    <p
-                      className={`text-xs capitalize ${check.status === 'passed' ? 'text-lifecor-success' : 'text-lifecor-warning'}`}
-                    >
-                      {check.status === 'passed' ? 'Passed' : 'Review'}
-                    </p>
+                    {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
                   </div>
+                  <span
+                    className={`mt-1.5 max-w-[4.5rem] truncate text-center text-[11px] font-medium leading-4 sm:max-w-none ${
+                      active ? 'text-[#FF2200]' : done ? 'text-[#163824]' : 'text-[#4D5950]'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </div>
+                {i < STEPS.length - 1 && (
+                  <div className={`mx-1 mt-[17px] h-px min-w-[8px] flex-1 ${i < step ? 'bg-[#163824]' : 'bg-[#DCD7CD]'}`} />
+                )}
+              </Fragment>
+            )
+          })}
+        </div>
+        <p className="mt-3 text-xs font-medium text-[#4D5950] sm:hidden">
+          Step {step + 1} of 8 · {STEPS[step]}
+        </p>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_434px]">
+        {/* Left - form */}
+        <div className="min-w-0">
+          {/* STEP 0 - Goal / product */}
+          {step === 0 && (
+            <Panel className="space-y-4">
+              <SectionHead title="What are you protecting?" lead="This helps us recommend the right product and amount." />
+              <div className="space-y-3">
+                {COVERAGE_GOALS.map((g) => (
+                  <button
+                    key={g.key}
+                    onClick={() => setGoal(g.key)}
+                    className={`flex w-full items-start justify-between gap-3 rounded-[20px] border-[1.6px] p-5 text-left transition ${goal === g.key ? 'border-[#FF2200] bg-[rgba(244,102,34,0.05)]' : 'border-[#DCD7CD] bg-[#F9F3E6] hover:border-[#FF2200]/50'}`}
+                  >
+                    <div>
+                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{g.label}</p>
+                      <p className="mt-0.5 text-xs leading-4 text-[#4D5950]">{g.description}</p>
+                      <p className="mt-1.5 text-xs font-medium text-[#163824]">{g.product}</p>
+                    </div>
+                    {goal === g.key && <Check className="mt-1 h-5 w-5 shrink-0 text-[#FF2200]" strokeWidth={2.5} />}
+                  </button>
                 ))}
               </div>
-              <p className="mt-4 flex items-center gap-1 text-xs text-gray-400">
-                <Clock className="h-3 w-3" /> Decision generated in under 60 seconds
-              </p>
-            </Card>
-          </div>
-
-          <Card className="border-lifecor-navy/20">
-            <h3 className="font-serif text-xl font-semibold text-lifecor-success">
-              Instantly Eligible
-            </h3>
-            <div className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Coverage</span>
-                <span className="font-medium">{formatCurrency(coverage)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Premium</span>
-                <span className="font-semibold text-lifecor-orange">
-                  {formatCurrency(premium)}/mo
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Issue type</span>
-                <span>Simplified</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Benefits</span>
-                <span>Level Benefit</span>
-              </div>
-            </div>
-            <Button className="mt-6 w-full" variant="secondary" onClick={handleConfirm}>
-              Continue to Payment
-            </Button>
-          </Card>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="animate-fade-in">
-      <PageHeader
-        title="Add Coverage"
-        description="Simple protection. Fast decisioning."
-        className="mb-4"
-      />
-
-      <Stepper steps={STEPS} currentStep={step} />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          {step === 0 && (
-            <Card className="p-6 md:p-8">
-              <FormSection
-                first
-                title="About you"
-                description="Adjust your details to see a live premium estimate. Your rate locks at issue."
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="form-label">Age</label>
-                    <input
-                      type="number"
-                      min={18}
-                      max={75}
-                      value={quoteAge}
-                      onChange={(e) => handleQuoteAgeChange(Number(e.target.value))}
-                      className="form-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label">State</label>
-                    <input
-                      value={quoteState}
-                      onChange={(e) => setQuoteState(e.target.value)}
-                      className="form-input"
-                    />
-                  </div>
-                </div>
-              </FormSection>
-
-              <FormSection title="Product selection" description="Simplified issue term life for this application.">
-                <div>
-                  <label className="form-label">Product type</label>
-                  <div className="rounded-lg border-2 border-lifecor-orange bg-orange-50/50 p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold text-gray-900">Simplified Issue Life</p>
-                        <p className="form-section-lead">Fast coverage with no medical exam.</p>
-                      </div>
-                      <Check className="h-5 w-5 text-lifecor-orange" />
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <label className="form-label">Tobacco use</label>
-                  <Toggle value={tobacco} onChange={handleTobaccoChange} />
-                </div>
-              </FormSection>
-
-              <FormSection title="Coverage options" description="Set your face amount, budget, and term length.">
-                <div>
-                  <label className="form-label flex justify-between">
-                    <span>Coverage amount</span>
-                    <span className="metric-value metric-value-accent text-base">{formatCurrency(coverage)}</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={100000}
-                    max={1000000}
-                    step={50000}
-                    value={coverage}
-                    onChange={(e) => handleCoverageChange(Number(e.target.value))}
-                    className="w-full accent-lifecor-orange"
-                  />
-                  <div className="mt-1 flex justify-between text-xs text-gray-400">
-                    <span>$100K</span>
-                    <span>$1M</span>
-                  </div>
-                </div>
-                <div>
-                  <label className="form-label flex justify-between">
-                    <span>Preferred monthly payment</span>
-                    <span className="metric-value metric-value-accent text-base">
-                      {formatCurrency(preferredPayment)}/mo
-                    </span>
-                  </label>
-                  <input
-                    type="range"
-                    min={minPayment}
-                    max={maxPayment}
-                    step={0.01}
-                    value={preferredPayment}
-                    onChange={(e) => handlePreferredPaymentChange(Number(e.target.value))}
-                    className="w-full accent-lifecor-orange"
-                  />
-                  <div className="mt-1 flex justify-between text-xs text-gray-400">
-                    <span>{formatCurrency(minPayment)}</span>
-                    <span>{formatCurrency(maxPayment)}</span>
-                  </div>
-                  <p className="form-hint">
-                    Adjust your budget or coverage. Both stay in sync with your locked rate.
-                  </p>
-                </div>
-                <div>
-                  <label className="form-label flex justify-between">
-                    <span>Term length</span>
-                    <span className="font-semibold text-gray-900">{termLength} years</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={10}
-                    max={30}
-                    step={10}
-                    value={termLength}
-                    onChange={(e) => setTermLength(Number(e.target.value))}
-                    className="w-full accent-lifecor-orange"
-                  />
-                </div>
-                <div className="rounded-lg bg-lifecor-cream/50 px-4 py-3">
-                  <p className="text-sm leading-relaxed text-gray-600">
-                    Current coverage: {formatCurrency(activeCoverage)} · Adding{' '}
-                    {formatCurrency(coverage)} more
-                  </p>
-                </div>
-              </FormSection>
-            </Card>
+            </Panel>
           )}
 
+          {/* STEP 1 - Calculator */}
           {step === 1 && (
-            <Card className="p-6 md:p-8">
-              <FormSection
-                first
-                title="Contact information"
-                description="Confirm your details for an accurate quote. Information is prefilled from your profile."
-              >
-                <div>
-                  <label className="form-label">Full name</label>
-                  <input
-                    value={personalInfo.name}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, name: e.target.value })}
-                    className="form-input"
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-4">
+              <Panel>
+                <SectionHead title="How much coverage do you need?" lead="Answer a few questions and we'll recommend a range." />
+                <p className="mt-4 text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">What you'd want to cover</p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  {NEED_FIELDS.map((f) => (
+                    <MoneyField key={f.key} label={f.label} value={needs[f.key]} onChange={(v) => setNeeds({ ...needs, [f.key]: v })} />
+                  ))}
                   <div>
-                    <label className="form-label">Email</label>
-                    <input
-                      type="email"
-                      value={personalInfo.email}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
-                      className="form-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label">Phone</label>
-                    <input
-                      type="tel"
-                      value={personalInfo.phone}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
-                      className="form-input"
-                    />
+                    <Label>Years of income to replace</Label>
+                    <input type="number" min={0} max={40} value={needs.yearsToReplace} onChange={(e) => setNeeds({ ...needs, yearsToReplace: Number(e.target.value) })} className={inputCls} />
                   </div>
                 </div>
-              </FormSection>
+                <p className="mt-5 text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">What you already have (offsets)</p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  {OFFSET_FIELDS.map((f) => (
+                    <MoneyField key={f.key} label={f.label} value={offsets[f.key]} onChange={(v) => setOffsets({ ...offsets, [f.key]: v })} />
+                  ))}
+                </div>
+              </Panel>
 
-              <FormSection title="Identity" description="Used for underwriting and policy issuance.">
-                <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-[20px] bg-[#163824] p-6 text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[1.68px] text-[#FF2200] uppercase">
+                  <Sparkles className="h-4 w-4" /> Recommended coverage
+                </p>
+                <p className="mt-1 font-display text-3xl font-semibold tracking-[-0.75px]">{formatCurrency(calc.recommended)}</p>
+                <p className="mt-1 text-sm text-[#F9F5EA]/70">
+                  Range {formatCurrency(calc.low)} – {formatCurrency(calc.high)}
+                </p>
+                <p className="mt-3 border-t border-white/15 pt-3 text-sm leading-relaxed text-[#F9F5EA]/80">
+                  We added {formatCurrency(calc.gross)} of needs and subtracted {formatCurrency(calc.offsets)} you already have. A {suggestTermLength(age)}-year term keeps you covered through your working years.
+                </p>
+                {!calcApplied && (
+                  <button
+                    onClick={applyRecommended}
+                    className="mt-4 rounded-full bg-[#FF2200] px-4 py-2.5 text-sm font-medium text-[#FCFCFC] transition hover:bg-[#e01e00]"
+                  >
+                    Use this amount
+                  </button>
+                )}
+              </div>
+
+              {calcApplied && (
+                <Panel className="space-y-5">
+                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Fine-tune your plan</p>
+                  <Slider label="Coverage amount" value={formatCurrency(coverage)} min={100000} max={2000000} step={25000} raw={coverage} onChange={setCoverage} minLabel="$100K" maxLabel="$2M" />
                   <div>
-                    <label className="form-label">Date of birth</label>
-                    <input
-                      type="date"
-                      value={personalInfo.dob}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, dob: e.target.value })}
-                      className="form-input"
-                    />
+                    <Label>Term length</Label>
+                    <div className="flex gap-2">
+                      {[10, 20, 30].map((t) => (
+                        <button
+                          key={t}
+                          onClick={() => setTermLength(t)}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
+                        >
+                          {t} years
+                        </button>
+                      ))}
+                    </div>
                   </div>
                   <div>
-                    <label className="form-label">Gender</label>
+                    <Label>Monthly budget (optional)</Label>
+                    <input type="number" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="e.g. 40" className={inputCls} />
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl bg-[rgba(236,231,221,0.5)] px-4 py-3">
+                    <span className="text-sm text-[#4D5950]">Estimated premium</span>
+                    <span className="font-display text-xl font-semibold text-[#FF2200]">{formatCurrency(premium)}/mo</span>
+                  </div>
+                  {monthlyBudget && Number(monthlyBudget) > 0 && premium > Number(monthlyBudget) && (
+                    <p className="text-xs text-lifecor-warning">
+                      This is above your {formatCurrency(Number(monthlyBudget))} budget. Try lowering coverage or the term.
+                    </p>
+                  )}
+                </Panel>
+              )}
+            </div>
+          )}
+
+          {/* STEP 2 - Plan */}
+          {step === 2 && (
+            <div className="space-y-4">
+              <Panel>
+                <SectionHead title="Your plan" lead="Confirm the plan that fits your family." />
+                <div className="mt-4 rounded-[20px] border-[1.6px] border-[#FF2200] bg-[rgba(244,102,34,0.05)] p-5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{selectedGoal.product}</p>
+                      <p className="text-xs leading-4 text-[#4D5950]">Fast coverage with no medical exam.</p>
+                    </div>
+                    <Check className="h-5 w-5 text-[#FF2200]" strokeWidth={2.5} />
+                  </div>
+                  <div className="mt-4 flex items-baseline gap-2 border-t border-[#FF2200]/20 pt-4">
+                    <span className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#FF2200]">{formatCurrency(premium)}</span>
+                    <span className="text-sm text-[#4D5950]">/month · locked at issue</span>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-4">
+                  <Slider label="Coverage amount" value={formatCurrency(coverage)} min={100000} max={2000000} step={25000} raw={coverage} onChange={setCoverage} minLabel="$100K" maxLabel="$2M" />
+                  <div>
+                    <Label>Term length</Label>
                     <div className="flex gap-2">
-                      {(['male', 'female'] as const).map((option) => (
+                      {[10, 20, 30].map((t) => (
                         <button
-                          key={option}
-                          type="button"
-                          onClick={() => setPersonalInfo({ ...personalInfo, gender: option })}
-                          className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium capitalize transition ${
-                            personalInfo.gender === option
-                              ? 'border-lifecor-orange bg-orange-50 text-lifecor-orange'
-                              : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                          }`}
+                          key={t}
+                          onClick={() => setTermLength(t)}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
                         >
-                          {option}
+                          {t} years
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Tobacco use</Label>
+                    <Toggle value={tobacco} onChange={setTobacco} />
+                  </div>
+                </div>
+              </Panel>
+            </div>
+          )}
+
+          {/* STEP 3 - Personal info */}
+          {step === 3 && (
+            <Panel className="space-y-6">
+              <Section title="Contact information" lead="Confirm your details for an accurate quote. Information is prefilled from your profile.">
+                <Input label="Full name" value={info.name} onChange={(v) => setInfo({ ...info, name: v })} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input label="Email" type="email" value={info.email} onChange={(v) => setInfo({ ...info, email: v })} />
+                  <Input label="Phone" type="tel" value={info.phone} onChange={(v) => setInfo({ ...info, phone: v })} />
+                </div>
+              </Section>
+              <Section title="Identity" lead="Used for underwriting and policy issuance." divider>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input label="Date of birth" type="date" value={info.dob} onChange={(v) => setInfo({ ...info, dob: v })} />
+                  <div>
+                    <Label>Gender</Label>
+                    <div className="flex gap-2">
+                      {(['male', 'female'] as const).map((o) => (
+                        <button
+                          key={o}
+                          onClick={() => setInfo({ ...info, gender: o })}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm capitalize transition ${info.gender === o ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] font-medium text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] font-normal text-[#0A140E]'}`}
+                        >
+                          {o}
                         </button>
                       ))}
                     </div>
                   </div>
                 </div>
                 <div>
-                  <label className="form-label">Social Security number</label>
-                  <input
-                    value={personalInfo.ssn}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, ssn: e.target.value })}
-                    placeholder="XXX-XX-XXXX"
-                    className="form-input"
-                  />
-                  <p className="form-hint">Mocked for demo. Not stored or transmitted.</p>
+                  <Input label="Social security number" value={info.ssn} onChange={(v) => setInfo({ ...info, ssn: v })} />
+                  <p className="mt-1 text-xs text-[#4D5950]">Mocked for demo. Not stored or transmitted.</p>
                 </div>
-              </FormSection>
-
-              <FormSection title="Mailing address" description="Must match your state of residence for rating.">
-                <div>
-                  <label className="form-label">Street address</label>
-                  <input
-                    value={personalInfo.address}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, address: e.target.value })}
-                    className="form-input"
-                  />
-                </div>
+              </Section>
+              <Section title="Mailing address" lead="Must match your state of residence for rating." divider>
+                <Input label="Street address" value={info.address} onChange={(v) => setInfo({ ...info, address: v })} />
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <label className="form-label">City</label>
-                    <input
-                      value={personalInfo.city}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, city: e.target.value })}
-                      className="form-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label">State</label>
-                    <input
-                      value={personalInfo.state}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, state: e.target.value })}
-                      className="form-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="form-label">ZIP</label>
-                    <input
-                      value={personalInfo.zip}
-                      onChange={(e) => setPersonalInfo({ ...personalInfo, zip: e.target.value })}
-                      className="form-input"
-                    />
-                  </div>
+                  <Input label="City" value={info.city} onChange={(v) => setInfo({ ...info, city: v })} />
+                  <Input label="State" value={info.state} onChange={(v) => setInfo({ ...info, state: v })} />
+                  <Input label="ZIP" value={info.zip} onChange={(v) => setInfo({ ...info, zip: v })} />
                 </div>
-              </FormSection>
-            </Card>
+              </Section>
+            </Panel>
           )}
 
-          {step === 2 && (
-            <Card className="overflow-hidden p-0">
-              <div className="border-b border-gray-100 bg-lifecor-cream/50 px-6 py-5 md:px-8">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-sm font-medium text-gray-700">Health questionnaire</p>
-                  <p className="text-sm font-semibold text-lifecor-orange">
-                    {healthIndex + 1} of {HEALTH_QUESTIONS.length}
+          {/* STEP 4 - Health (adaptive) */}
+          {step === 4 && currentHealth && (
+            <Panel className="overflow-hidden p-0">
+              <div className="bg-[rgba(236,231,221,0.6)] px-6 py-4">
+                <div className="flex items-center justify-between">
+                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{currentHealth.section}</p>
+                  <p className="text-sm font-medium text-[#FF2200]">
+                    {hIdx + 1} of {healthQueue.length}
                   </p>
                 </div>
-                <div className="mt-4 flex gap-1.5">
-                  {HEALTH_QUESTIONS.map((_, index) => (
+                <div className="mt-3 flex gap-1.5">
+                  {healthQueue.map((_, i) => (
                     <div
-                      key={index}
-                      className={`h-2 flex-1 rounded-full transition-all duration-300 ${
-                        index < healthIndex
-                          ? 'bg-lifecor-success'
-                          : index === healthIndex
-                            ? 'bg-lifecor-orange'
-                            : 'bg-gray-200'
-                      }`}
+                      key={i}
+                      className={`h-1.5 flex-1 rounded-full ${i <= hIdx ? 'bg-[#FF2200]' : 'bg-[#DCD7CD]'}`}
                     />
                   ))}
                 </div>
-                <p className="form-hint mt-3">
-                  {healthIndex === 0
-                    ? 'A few quick questions — most applicants finish in under two minutes.'
-                    : `${HEALTH_QUESTIONS.length - healthIndex - 1} question${
-                        HEALTH_QUESTIONS.length - healthIndex - 1 === 1 ? '' : 's'
-                      } remaining`}
-                </p>
               </div>
-
-              <div className="px-6 py-8 md:px-10 md:py-12">
-                <p className="metric-label">Question {healthIndex + 1}</p>
-                <h3 className="mt-3 font-serif text-xl leading-snug font-semibold text-gray-900 md:text-2xl">
-                  {HEALTH_QUESTIONS[healthIndex]}
+              <div className="px-6 py-8">
+                <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">
+                  Question {hIdx + 1}
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-semibold leading-[33px] tracking-[-0.6px] text-[#0A140E]">
+                  {currentHealth.prompt}
                 </h3>
-
-                <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => handleHealthAnswer(false)}
-                    className="group rounded-xl border-2 border-gray-200 bg-white px-5 py-5 text-left transition hover:border-lifecor-navy/30 hover:bg-gray-50"
-                  >
-                    <span className="block text-lg font-semibold text-gray-900">No</span>
-                    <span className="form-hint mt-1 group-hover:text-gray-600">
-                      This does not apply to me
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleHealthAnswer(true)}
-                    className="group rounded-xl border-2 border-lifecor-orange/30 bg-orange-50/40 px-5 py-5 text-left transition hover:border-lifecor-orange hover:bg-orange-50"
-                  >
-                    <span className="block text-lg font-semibold text-gray-900">Yes</span>
-                    <span className="form-hint mt-1 group-hover:text-gray-600">
-                      This applies to me
-                    </span>
-                  </button>
+                {currentHealth.help && <p className="mt-2 text-xs text-[#4D5950]">{currentHealth.help}</p>}
+                <div className="mt-8">
+                  <HealthInput
+                    key={currentHealth.id}
+                    q={currentHealth}
+                    measure={measure}
+                    setMeasure={setMeasure}
+                    onAnswer={answerHealth}
+                  />
                 </div>
               </div>
-            </Card>
+            </Panel>
           )}
 
-          {step === 3 && (
-            <Card className="space-y-4">
-              <h3 className="font-semibold text-gray-900">Review your application</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Applicant</span>
-                  <span>{personalInfo.name}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Age</span>
-                  <span>{quoteAge}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Gender</span>
-                  <span className="capitalize">{personalInfo.gender}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">State</span>
-                  <span>{quoteState}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Tobacco</span>
-                  <span>{tobacco ? 'Yes' : 'No'}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Coverage</span>
-                  <span>{formatCurrency(coverage)}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Term</span>
-                  <span>{termLength} years</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-50 py-2">
-                  <span className="text-gray-500">Monthly premium</span>
-                  <span className="font-semibold text-lifecor-orange">
-                    {formatCurrency(premium)} (locked)
-                  </span>
-                </div>
-              </div>
-              <div className="border-t border-gray-100 pt-4">
-                <h4 className="text-sm font-semibold text-gray-900">Beneficiaries</h4>
-                <label className="mt-3 flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={useSameBeneficiaries}
-                    onChange={(e) => setUseSameBeneficiaries(e.target.checked)}
-                    className="accent-lifecor-orange"
-                  />
-                  Use same beneficiaries as current policy
+          {/* STEP 5 - Beneficiaries & ownership */}
+          {step === 5 && (
+            <div className="space-y-4">
+              <Panel>
+                <SectionHead title="Beneficiaries & ownership" lead="Who receives the benefit, and who owns and pays for the policy." />
+                <label className="mt-4 flex items-center gap-2 text-sm text-[#0A140E]">
+                  <input type="checkbox" checked={useSameBeneficiaries} onChange={(e) => setUseSameBeneficiaries(e.target.checked)} className="accent-[#FF2200]" />
+                  Use the same beneficiaries as my current policy
                 </label>
-                {useSameBeneficiaries && (
-                  <div className="mt-2 rounded-lg bg-gray-50 p-3 text-sm">
-                    {beneficiaries.map((b) => (
-                      <p key={b.id}>
-                        {b.name} ({b.relationship}), {b.allocation}%
-                      </p>
+                <div className="mt-3 divide-y divide-[rgba(220,215,205,0.7)] rounded-2xl bg-[rgba(236,231,221,0.5)] px-4">
+                  {beneficiaries.map((b) => (
+                    <div key={b.id} className="flex justify-between py-2.5 text-sm">
+                      <span className="text-[#4D5950]">
+                        {b.name} · {b.relationship}
+                      </span>
+                      <span className="font-medium text-[#0A140E]">{b.allocation}%</span>
+                    </div>
+                  ))}
+                </div>
+              </Panel>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Panel>
+                  <Label>Policy owner</Label>
+                  <select value={owner} onChange={(e) => setOwner(e.target.value)} className={inputCls}>
+                    <option value="self">Myself</option>
+                    <option value="other">Someone else</option>
+                  </select>
+                </Panel>
+                <Panel>
+                  <Label>Premium payer</Label>
+                  <select value={payer} onChange={(e) => setPayer(e.target.value)} className={inputCls}>
+                    <option value="self">Myself</option>
+                    <option value="other">Someone else</option>
+                  </select>
+                </Panel>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 6 - Authorizations & e-signature */}
+          {step === 6 && (
+            <div className="space-y-4">
+              <Panel>
+                <SectionHead title="Authorizations & signature" lead="Review and accept the disclosures required to issue your policy." />
+                <div className="mt-4 divide-y divide-[rgba(220,215,205,0.7)]">
+                  {AUTHORIZATIONS.map((a) => (
+                    <label key={a.id} className="flex cursor-pointer items-start gap-3 py-3.5">
+                      <input type="checkbox" checked={!!auths[a.id]} onChange={(e) => setAuths({ ...auths, [a.id]: e.target.checked })} className="mt-1 accent-[#FF2200]" />
+                      <div>
+                        <p className="text-sm font-medium text-[#0A140E]">{a.label}</p>
+                        <p className="text-xs text-[#4D5950]">{a.description}</p>
+                      </div>
+                    </label>
+                  ))}
+                  <button onClick={() => setAuths(Object.fromEntries(AUTHORIZATIONS.map((a) => [a.id, true])))} className="pt-3.5 text-left text-xs font-semibold text-[#FF2200] hover:underline">
+                    Accept all
+                  </button>
+                </div>
+              </Panel>
+              <Panel>
+                <Label>
+                  <span className="flex items-center gap-1.5">
+                    <PenLine className="h-3.5 w-3.5 text-[#FF2200]" /> Electronic signature
+                  </span>
+                </Label>
+                <input value={signature} onChange={(e) => setSignature(e.target.value)} placeholder="Type your full legal name" className={`${inputCls} font-display text-lg`} />
+                <p className="mt-1 text-xs text-[#4D5950]">By typing your name you agree to sign this application electronically.</p>
+              </Panel>
+            </div>
+          )}
+
+          {/* STEP 7 - Payment, review & submit */}
+          {step === 7 && (
+            <div className="space-y-4">
+              <Panel>
+                <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">Review your application</h3>
+                <dl className="mt-3 space-y-0 text-sm">
+                  <ReviewRow label="Goal" value={selectedGoal.label} onEdit={() => setStep(0)} />
+                  <ReviewRow label="Coverage" value={formatCurrency(coverage)} onEdit={() => setStep(1)} />
+                  <ReviewRow label="Term" value={`${termLength} years`} onEdit={() => setStep(2)} />
+                  <ReviewRow label="Applicant" value={info.name} onEdit={() => setStep(3)} />
+                  <ReviewRow label="Tobacco" value={tobacco ? 'Yes' : 'No'} onEdit={() => setStep(2)} />
+                  <ReviewRow label="Owner / Payer" value={`${owner === 'self' ? 'Myself' : 'Someone else'} / ${payer === 'self' ? 'Myself' : 'Someone else'}`} onEdit={() => setStep(5)} />
+                  <div className="flex justify-between py-3">
+                    <dt className="text-[#4D5950]">Monthly premium</dt>
+                    <dd className="font-display font-medium text-[#FF2200]">{formatCurrency(premium)} (locked)</dd>
+                  </div>
+                </dl>
+              </Panel>
+
+              <Panel className="space-y-4">
+                <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Payment</h3>
+                <div className="flex items-center gap-3 rounded-2xl bg-[rgba(236,231,221,0.5)] p-3">
+                  <span className="rounded-[10px] bg-[#163824] px-2.5 py-1.5 text-xs font-bold text-[#F9F5EA]">VISA</span>
+                  <div>
+                    <p className="text-sm font-medium text-[#0A140E]">•••• {paymentMethod.last4}</p>
+                    <p className="text-xs text-[#4D5950]">Expires 08/28 · {info.name}</p>
+                  </div>
+                </div>
+                <div>
+                  <Label>Billing frequency</Label>
+                  <div className="flex gap-2">
+                    {(['Monthly', 'Quarterly', 'Annually'] as const).map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => setBillingFrequency(f)}
+                        className={`flex-1 rounded-2xl border py-2 text-sm font-medium transition ${billingFrequency === f ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
+                      >
+                        {f}
+                      </button>
                     ))}
                   </div>
-                )}
-              </div>
-            </Card>
+                </div>
+                <label className="flex items-center justify-between">
+                  <span className="text-sm text-[#4D5950]">Enable autopay</span>
+                  <input type="checkbox" checked={autopay} onChange={(e) => setAutopay(e.target.checked)} className="h-4 w-4 accent-[#FF2200]" />
+                </label>
+              </Panel>
+
+              <label className="flex items-start gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+                <input type="checkbox" checked={paymentAuthorized} onChange={(e) => setPaymentAuthorized(e.target.checked)} className="mt-0.5 accent-[#FF2200]" />
+                <span className="text-sm text-[#4D5950]">
+                  I authorize Lifecor to charge {formatCurrency(premium)} today and on the {billingFrequency.toLowerCase()} schedule going forward.
+                </span>
+              </label>
+            </div>
           )}
 
-          <div className="mt-6 flex justify-between">
-            <Button
-              variant="secondary"
-              onClick={() => (step > 0 ? setStep(step - 1) : navigate('/'))}
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {step === 0 ? 'Save & Exit' : 'Back'}
-            </Button>
-            <Button
-              onClick={() => {
-                if (step < 3) setStep(step + 1)
-                else runProcessing()
-              }}
-            >
-              {step === 3 ? 'Submit application' : 'Continue'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+          {/* Nav */}
+          <div className="mt-8 flex justify-between gap-3">
+            <GreenButton onClick={goBack}>
+              <ArrowLeft className="h-4 w-4" /> {step === 0 ? 'Save & Exit' : 'Back'}
+            </GreenButton>
+            {step !== 4 && (
+              <OrangeButton loading={submitting} onClick={goNext}>
+                {step === 7 ? 'Submit application' : step === 1 && !calcApplied ? 'Use recommended' : 'Continue'}{' '}
+                <ArrowRight className="h-4 w-4" />
+              </OrangeButton>
+            )}
           </div>
         </div>
 
-        {/* Quote summary panel */}
-        <div className="lg:col-span-1">
-          <Card className="sticky top-6 overflow-hidden border-lifecor-navy/10 p-0">
-            <div className="border-b border-gray-100 bg-lifecor-cream/60 px-6 py-6 text-center">
-              <p className="metric-label">Your monthly premium</p>
-              <p className="mt-2 font-serif text-3xl font-bold text-lifecor-orange md:text-4xl">
+        {/* Right - quote summary */}
+        <div className="lg:sticky lg:top-4">
+          <div className="space-y-4">
+            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 text-center shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+              <p className="text-[11.2px] font-semibold tracking-[1.792px] text-[#4D5950] uppercase">Your monthly premium</p>
+              <p className="mt-2 font-display text-5xl font-semibold leading-none tracking-[-1.2px] text-[#FF2200]">
                 {formatCurrency(premium)}
               </p>
-              <p className="form-hint mt-2">Locked at issue · Never increases</p>
+              <p className="mt-1 text-xs leading-4 text-[#4D5950]">Locked at issue · Never increases</p>
             </div>
-
-            <div className="px-6 py-5">
-              <div className="flex items-center gap-2 text-xs text-gray-400">
-                <Shield className="h-3.5 w-3.5" />
-                Your information is secure
-              </div>
-              <h3 className="form-section-title mt-4">Quote details</h3>
-              <p className="form-hint mt-1">
-                {formatCurrency(coverage)} · {termLength}-year Simplified Issue Life
+            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+              <p className="flex items-center gap-2 text-xs font-medium text-[#163824]">
+                <Shield className="h-3.5 w-3.5" /> Your information is secure
               </p>
-
-              <div className="mt-5 divide-y divide-gray-100 border-t border-gray-100">
-                <SummaryRow icon={<FileText className="h-3.5 w-3.5" />} label="Age" value={String(quoteAge)} />
-                <SummaryRow icon={<FileText className="h-3.5 w-3.5" />} label="State" value={quoteState} />
-                <SummaryRow icon={<FileText className="h-3.5 w-3.5" />} label="Coverage" value={formatCurrency(coverage)} />
-                <SummaryRow icon={<Shield className="h-3.5 w-3.5" />} label="Product" value="Simplified Issue Life" />
-                <SummaryRow icon={<Check className="h-3.5 w-3.5" />} label="Gender" value={personalInfo.gender.charAt(0).toUpperCase() + personalInfo.gender.slice(1)} />
-                <SummaryRow icon={<XCircle className="h-3.5 w-3.5" />} label="Tobacco" value={tobacco ? 'Yes' : 'No'} />
-                <SummaryRow icon={<Check className="h-3.5 w-3.5" />} label="Issue Type" value="Simplified" />
+              <h3 className="mt-4 font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Quote details</h3>
+              <p className="mt-0 text-xs leading-4 text-[#4D5950]">
+                {formatCurrency(coverage)} · {termLength}-year {selectedGoal.product}
+              </p>
+              <div className="mt-4 text-sm">
+                <SummaryRow label="Age" value={String(age)} />
+                <SummaryRow label="State" value={info.state} />
+                <SummaryRow label="Coverage" value={formatCurrency(coverage)} />
+                <SummaryRow label="Product" value={selectedGoal.product} />
+                <SummaryRow label="Gender" value={info.gender.charAt(0).toUpperCase() + info.gender.slice(1)} />
+                <SummaryRow label="Tobacco" value={tobacco ? 'Yes' : 'No'} />
+                <SummaryRow label="Issue Type" value="Simplified" last />
+              </div>
+              <div className="mt-5 rounded-2xl bg-[rgba(236,231,221,0.5)] px-3 py-2.5 text-xs leading-4 text-[#4D5950]">
+                This quote is an estimate based on the information provided and is not a guarantee of coverage. Rate locked at issue.
               </div>
             </div>
-
-            <div className="border-t border-gray-100 bg-gray-50/50 px-6 py-4">
-              <p className="text-[11px] leading-relaxed text-gray-500">
-                This quote is an estimate based on the information provided and is not a guarantee of
-                coverage. Rate locked at issue.
-              </p>
-            </div>
-          </Card>
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-function SummaryRow({
-  icon,
+// ── Sub-components ──
+const inputCls =
+  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20'
+
+function Header() {
+  return (
+    <div>
+      <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Add coverage</p>
+      <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+        Add Coverage
+      </h1>
+      <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">Simple protection. Fast decisioning.</p>
+    </div>
+  )
+}
+
+function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={`rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-7 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
+function SectionHead({ title, lead }: { title: string; lead: string }) {
+  return (
+    <div>
+      <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">{title}</h2>
+      <p className="mt-1 text-sm leading-5 text-[#4D5950]">{lead}</p>
+    </div>
+  )
+}
+
+function Section({ title, lead, children, divider }: { title: string; lead: string; children: React.ReactNode; divider?: boolean }) {
+  return (
+    <section className={divider ? 'space-y-4 border-t border-[rgba(220,215,205,0.7)] pt-6' : 'space-y-4'}>
+      <div>
+        <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{title}</h3>
+        <p className="mt-1 text-sm leading-5 text-[#4D5950]">{lead}</p>
+      </div>
+      <div className="space-y-4">{children}</div>
+    </section>
+  )
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#4D5950] uppercase">
+      {children}
+    </label>
+  )
+}
+
+function Input({ label, value, onChange, type = 'text' }: { label: string; value: string; onChange: (v: string) => void; type?: string }) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />
+    </div>
+  )
+}
+
+function MoneyField({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <div className="relative">
+        <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-[#4D5950]">$</span>
+        <input
+          type="number"
+          min={0}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className={`${inputCls} pl-7`}
+        />
+      </div>
+    </div>
+  )
+}
+
+function Slider({
   label,
   value,
+  min,
+  max,
+  step,
+  raw,
+  onChange,
+  minLabel,
+  maxLabel,
 }: {
-  icon: React.ReactNode
   label: string
   value: string
+  min: number
+  max: number
+  step: number
+  raw: number
+  onChange: (v: number) => void
+  minLabel?: string
+  maxLabel?: string
+}) {
+  const pct = ((raw - min) / (max - min)) * 100
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <label className="text-sm font-semibold text-[#0A140E]">{label}</label>
+        <span className="font-display text-xl font-semibold leading-7 text-[#FF2200]">{value}</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={raw}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="lifecor-range"
+        style={{
+          background: `linear-gradient(to right, #FF2200 0%, #FF2200 ${pct}%, #0A140E ${pct}%, #0A140E 100%)`,
+        }}
+      />
+      {(minLabel || maxLabel) && (
+        <div className="mt-1 flex justify-between text-xs leading-4 text-[#4D5950]">
+          <span>{minLabel}</span>
+          <span>{maxLabel}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function HealthInput({
+  q,
+  measure,
+  setMeasure,
+  onAnswer,
+}: {
+  q: HealthQuestion
+  measure: { feet: string; inches: string; weight: string }
+  setMeasure: (m: { feet: string; inches: string; weight: string }) => void
+  onAnswer: (v: string | boolean) => void
+}) {
+  const [text, setText] = useState('')
+
+  if (q.kind === 'yesno') {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <HealthChoice onClick={() => onAnswer(false)} title="No" sub="This does not apply to me" />
+        <HealthChoice onClick={() => onAnswer(true)} title="Yes" sub="This applies to me" />
+      </div>
+    )
+  }
+  if (q.kind === 'choice') {
+    return (
+      <div className="grid gap-3">
+        {q.options!.map((o) => (
+          <button
+            key={o}
+            onClick={() => onAnswer(o)}
+            className="rounded-[20px] border border-[#DCD7CD] bg-[#F9F3E6] px-5 py-5 text-left font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E] transition hover:border-[#FF2200]"
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  if (q.kind === 'measure') {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <Label>Feet</Label>
+            <input type="number" value={measure.feet} onChange={(e) => setMeasure({ ...measure, feet: e.target.value })} className={inputCls} />
+          </div>
+          <div>
+            <Label>Inches</Label>
+            <input
+              type="number"
+              value={measure.inches}
+              onChange={(e) => setMeasure({ ...measure, inches: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <Label>Weight (lb)</Label>
+            <input
+              type="number"
+              value={measure.weight}
+              onChange={(e) => setMeasure({ ...measure, weight: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+        </div>
+        <OrangeButton className="w-full justify-center" onClick={() => onAnswer(`${measure.feet}'${measure.inches}" · ${measure.weight} lb`)}>
+          Continue <ArrowRight className="h-4 w-4" />
+        </OrangeButton>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-4">
+      <input
+        type={q.kind === 'number' ? 'number' : 'text'}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={q.placeholder}
+        className={inputCls}
+        autoFocus
+      />
+      <OrangeButton className="w-full justify-center" onClick={() => onAnswer(text)}>
+        Continue <ArrowRight className="h-4 w-4" />
+      </OrangeButton>
+    </div>
+  )
+}
+
+function HealthChoice({ onClick, title, sub }: { onClick: () => void; title: string; sub: string; warn?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex flex-col items-start rounded-[20px] border border-[#DCD7CD] bg-[#F9F3E6] p-5 text-left transition hover:border-[#FF2200]"
+    >
+      <span className="flex items-center gap-2">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.67px] border-[#4D5950]" />
+        <span className="font-display text-lg font-semibold capitalize tracking-[-0.45px] text-[#0A140E]">{title}</span>
+      </span>
+      <span className="mt-1 text-xs leading-4 text-[#4D5950]">{sub}</span>
+    </button>
+  )
+}
+
+function SummaryRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  return (
+    <div
+      className={`flex items-center justify-between py-2.5 text-sm ${last ? '' : 'border-b border-[rgba(220,215,205,0.7)]'}`}
+    >
+      <span className="text-[#4D5950]">{label}</span>
+      <span className="font-medium text-[#0A140E]">{value}</span>
+    </div>
+  )
+}
+
+function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit?: () => void }) {
+  return (
+    <div className="flex items-center justify-between border-b border-[rgba(220,215,205,0.7)] py-3 last:border-0">
+      <dt className="text-sm text-[#4D5950]">{label}</dt>
+      <dd className="flex items-center gap-3">
+        <span className="text-sm font-medium text-[#0A140E]">{value}</span>
+        {onEdit && (
+          <button onClick={onEdit} className="text-xs font-semibold text-[#FF2200] hover:underline">
+            Edit
+          </button>
+        )}
+      </dd>
+    </div>
+  )
+}
+
+function SummaryTile({ label, value, accent, dark }: { label: string; value: string; accent?: boolean; dark?: boolean }) {
+  return (
+    <div>
+      <p className={`text-[10px] font-semibold tracking-[0.08em] uppercase ${dark ? 'text-[#4D5950]' : 'text-white/45'}`}>{label}</p>
+      <p className={`mt-0.5 font-display font-semibold ${accent ? 'text-[#FF2200]' : dark ? 'text-[#0A140E]' : 'text-white'}`}>
+        {value}
+      </p>
+    </div>
+  )
+}
+
+function OrangeButton({
+  children,
+  onClick,
+  className = '',
+  loading,
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  className?: string
+  loading?: boolean
 }) {
   return (
-    <div className="flex items-center justify-between py-3 text-sm text-gray-600 first:pt-0">
-      <span className="flex items-center gap-2">
-        <span className="text-gray-400">{icon}</span>
-        {label}
-      </span>
-      <span className="font-medium text-gray-900">{value}</span>
-    </div>
+    <button
+      onClick={onClick}
+      disabled={loading}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-[#FF2200] px-6 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] disabled:opacity-60 ${className}`}
+    >
+      {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
+      {children}
+    </button>
+  )
+}
+
+function GreenButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-full bg-[#163824] px-5 py-2.5 text-sm font-medium text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#1a4530]"
+    >
+      {children}
+    </button>
   )
 }

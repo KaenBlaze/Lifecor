@@ -3,15 +3,17 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute'
 import { ToastContainer } from '@/components/ui/Toast'
 import { AppProvider } from '@/context/AppContext'
+import { AccountPage } from '@/pages/Account'
 import { AddCoveragePage } from '@/pages/AddCoverage'
 import { BeneficiariesPage } from '@/pages/Beneficiaries'
+import { ClaimsPage } from '@/pages/Claims'
+import { DocumentsPage } from '@/pages/Documents'
 import { HomePage } from '@/pages/Home'
-import { JessicaPage } from '@/pages/Jessica'
 import { LoginPage } from '@/pages/Login'
-import { MyCoveragePage } from '@/pages/MyCoverage'
 import { PaymentsPage } from '@/pages/Payments'
+import { PolicyPage } from '@/pages/Policy'
 import { ProductsPage } from '@/pages/Products'
-import { ProfilePage } from '@/pages/Profile'
+import { SupportPage } from '@/pages/Support'
 
 export default function App() {
   return (
@@ -27,13 +29,19 @@ export default function App() {
             }
           >
             <Route path="/" element={<HomePage />} />
-            <Route path="/coverage" element={<MyCoveragePage />} />
-            <Route path="/beneficiaries" element={<BeneficiariesPage />} />
+            <Route path="/policy" element={<PolicyPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/beneficiaries" element={<BeneficiariesPage />} />
+            <Route path="/documents" element={<DocumentsPage />} />
+            <Route path="/claims" element={<ClaimsPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/add-coverage" element={<AddCoveragePage />} />
             <Route path="/products" element={<ProductsPage />} />
-            <Route path="/jessica" element={<JessicaPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            {/* Redirects from superseded routes */}
+            <Route path="/coverage" element={<Navigate to="/policy" replace />} />
+            <Route path="/jessica" element={<Navigate to="/support" replace />} />
+            <Route path="/profile" element={<Navigate to="/account" replace />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from './Button'
 
 interface ModalProps {
@@ -10,6 +11,31 @@ interface ModalProps {
   footer?: ReactNode
   size?: 'sm' | 'md' | 'lg'
   footerAlign?: 'end' | 'between'
+}
+
+/** Full-viewport overlay so blur covers the screen and the dialog stays centered. */
+export function ModalOverlay({
+  onClose,
+  children,
+}: {
+  onClose: () => void
+  children: ReactNode
+}) {
+  return createPortal(
+    <div className="fixed inset-0 z-[200]" role="presentation">
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden
+      />
+      <div className="absolute inset-0 overflow-y-auto overscroll-contain">
+        <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
+          {children}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
 }
 
 export function Modal({
@@ -26,16 +52,18 @@ export function Modal({
   const widths = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg' }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <ModalOverlay onClose={onClose}>
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-fade-in"
-        onClick={onClose}
-      />
-      <div
-        className={`relative w-full ${widths[size]} animate-fade-in overflow-hidden rounded-xl bg-white shadow-xl`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        className={`relative my-auto w-full ${widths[size]} overflow-hidden rounded-xl bg-white shadow-xl`}
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
-          <h3 className="font-serif text-xl font-semibold text-gray-900">{title}</h3>
+          <h3 id="modal-title" className="font-serif text-xl font-semibold text-gray-900">
+            {title}
+          </h3>
           <button
             onClick={onClose}
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
@@ -45,11 +73,9 @@ export function Modal({
           </button>
         </div>
         <div className="px-6 py-6">{children}</div>
-        {footer && (
-          <ModalFooter align={footerAlign}>{footer}</ModalFooter>
-        )}
+        {footer && <ModalFooter align={footerAlign}>{footer}</ModalFooter>}
       </div>
-    </div>
+    </ModalOverlay>
   )
 }
 

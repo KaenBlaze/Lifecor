@@ -1,20 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-lifecor-navy: #10203d;
-  --color-lifecor-navy-light: #1a3354;
-  --color-lifecor-navy-muted: #243b5c;
-  --color-lifecor-green: #002b1b;
-  --color-lifecor-green-light: #0a3d28;
-  --color-lifecor-green-muted: #1a4d35;
-  --color-lifecor-orange: #f73f07;
-  --color-lifecor-orange-hover: #e03806;
-  --color-lifecor-cream: #f2eee4;
-  --color-lifecor-surface: #f2eee4;
-  --color-lifecor-success: #1a7a4c;
+  /* Primary brand accent - one strong dark green (per client direction) */
+  --color-lifecor-green: #163824;
+  --color-lifecor-green-deep: #163824;
+  --color-lifecor-green-light: #1a4530;
+  --color-lifecor-green-muted: #002112;
+  --color-lifecor-green-soft: #ece7dd;
+  /* Warm accent */
+  --color-lifecor-orange: #ff2200;
+  --color-lifecor-orange-hover: #e01e00;
+  /* Warm neutrals */
+  --color-lifecor-cream: #f9f3e6;
+  --color-lifecor-surface: #f9f3e6;
+  --color-lifecor-card: #fdfcf8;
+  --color-lifecor-success: #00d492;
   --color-lifecor-warning: #d97706;
+  /* Legacy navy aliases mapped to green */
+  --color-lifecor-navy: #163824;
+  --color-lifecor-navy-light: #1a4530;
+  --color-lifecor-navy-muted: #002112;
   --font-serif: "Source Serif 4", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
 }
 
 * {
@@ -99,9 +107,36 @@ body {
 }
 
 .form-input:focus {
-  border-color: var(--color-lifecor-orange);
+  border-color: var(--color-lifecor-green);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(247 63 7 / 0.12);
+  box-shadow: 0 0 0 3px rgb(11 58 42 / 0.12);
+}
+
+/* Thin divider used across cards and lists */
+.hairline {
+  border-color: #ece9e1;
+}
+
+/* Tiny uppercase eyebrow label (orange) used across the portal cards */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-lifecor-orange);
+}
+
+.eyebrow-muted {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+/* Bottom padding so mobile content clears the fixed bottom nav */
+.pb-safe-nav {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .metric-value {
@@ -136,6 +171,58 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #6b7280;
+}
+
+/* Figma-styled range track (Add Coverage) */
+.lifecor-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 13px;
+  border-radius: 8px;
+  background: #0a140e;
+  outline: none;
+  cursor: pointer;
+}
+
+.lifecor-range::-webkit-slider-runnable-track {
+  height: 13px;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.lifecor-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #ff2200;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.lifecor-range::-moz-range-track {
+  height: 13px;
+  border-radius: 8px;
+  background: #0a140e;
+}
+
+.lifecor-range::-moz-range-progress {
+  height: 13px;
+  border-radius: 8px;
+  background: #ff2200;
+}
+
+.lifecor-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ff2200;
+  border: none;
+  cursor: pointer;
 }
 
 @keyframes fadeIn {

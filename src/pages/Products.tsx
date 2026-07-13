@@ -1,10 +1,6 @@
 import { ArrowRight, Check, HeartHandshake, Home, Shield } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { PageHeader } from '@/components/ui/PageHeader'
 
 interface ProductDef {
   name: string
@@ -48,84 +44,106 @@ const PRODUCTS: ProductDef[] = [
   },
 ]
 
+const cardBase =
+  'flex flex-col rounded-[20px] bg-[#FDFCF8] p-7 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
+
 export function ProductsPage() {
   const navigate = useNavigate()
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <PageHeader
-        title="Products"
-        description="Simple protection built to be easy to understand, quick to buy, and priced to last."
-      />
+    <div className="animate-fade-in mx-auto max-w-[1152px] space-y-8 py-2">
+      <div className="max-w-[720px]">
+        <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Products</p>
+        <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          Products
+        </h1>
+        <p className="mt-2 text-base leading-6 text-[#4D5950]">
+          Simple protection built to be easy to understand, quick to buy, and priced to last.
+        </p>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {PRODUCTS.map((product) => {
           const Icon = product.icon
           return (
-            <Card
+            <div
               key={product.name}
-              className={`flex flex-col ${product.highlight ? 'border-lifecor-orange/30 ring-1 ring-lifecor-orange/10' : ''}`}
+              className={`${cardBase} border ${
+                product.highlight ? 'border-[rgba(244,102,34,0.7)]' : 'border-[rgba(220,215,205,0.7)]'
+              }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="rounded-lg bg-lifecor-cream/70 p-2.5">
-                  <Icon className="h-6 w-6 text-lifecor-navy" />
+              <div className="flex items-center justify-between">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(236,231,221,0.6)]">
+                  <Icon className="h-5 w-5 text-[#163824]" strokeWidth={1.67} />
                 </div>
-                {product.highlight && <Badge status="Active" label="Most popular" />}
+                {product.highlight && (
+                  <span className="rounded-full border border-[#CCDDCC] bg-[rgba(204,221,204,0.2)] px-2.5 py-1 text-[10px] font-semibold leading-[15px] text-[#163824]">
+                    Most popular
+                  </span>
+                )}
               </div>
 
-              <h2 className="mt-4 font-serif text-xl font-semibold text-gray-900">
+              <h2 className="mt-5 font-display text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#0A140E]">
                 {product.name}
               </h2>
-              <p className="form-hint mt-0.5">{product.tagline}</p>
+              <p className="mt-1 text-sm leading-5 text-[#4D5950]">{product.tagline}</p>
 
-              <dl className="mt-5 flex-1 space-y-4 text-sm">
+              <dl className="mt-6 flex-1 space-y-5 text-sm">
                 <div>
-                  <dt className="metric-label">Who it's for</dt>
-                  <dd className="mt-1 leading-relaxed text-gray-600">{product.who}</dd>
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#4D5950] uppercase">
+                    Who it's for
+                  </dt>
+                  <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.who}</dd>
                 </div>
                 <div>
-                  <dt className="metric-label">How much coverage</dt>
-                  <dd className="mt-1 leading-relaxed text-gray-600">{product.coverage}</dd>
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#4D5950] uppercase">
+                    How much coverage
+                  </dt>
+                  <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.coverage}</dd>
                 </div>
                 <div>
-                  <dt className="metric-label">How approval works</dt>
-                  <dd className="mt-1 leading-relaxed text-gray-600">{product.approval}</dd>
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#4D5950] uppercase">
+                    How approval works
+                  </dt>
+                  <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.approval}</dd>
                 </div>
-                <div className="flex items-start gap-2 rounded-lg bg-lifecor-cream/50 px-3 py-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-lifecor-success" />
-                  <dd className="leading-relaxed text-gray-700">{product.pricing}</dd>
+                <div className="flex items-start gap-2 rounded-2xl bg-[rgba(236,231,221,0.4)] px-4 py-3">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#163824]" strokeWidth={1.33} />
+                  <dd className="leading-5 text-[rgba(10,20,14,0.85)]">{product.pricing}</dd>
                 </div>
               </dl>
 
-              <Button
-                variant={product.highlight ? 'primary' : 'outline'}
-                className="mt-6 w-full"
+              <button
                 onClick={() => navigate('/add-coverage')}
+                className={`mt-6 flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition ${
+                  product.highlight
+                    ? 'bg-[#FF2200] text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] hover:bg-[#e01e00]'
+                    : 'border border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E] hover:border-[#FF2200]/40'
+                }`}
               >
-                Get a quote
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Card>
+                Get a quote <ArrowRight className="h-4 w-4" strokeWidth={1.33} />
+              </button>
+            </div>
           )
         })}
       </div>
 
-      <Card className="bg-lifecor-navy text-white">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-lg font-semibold">Not sure which is right for you?</h2>
-            <p className="mt-1 text-sm text-white/70">
-              Get a personalized quote in minutes, or talk to Jessica anytime — 24/7.
-            </p>
-          </div>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => navigate('/jessica')}>
-              Talk to Jessica
-            </Button>
-            <Button onClick={() => navigate('/add-coverage')}>Get covered in minutes</Button>
-          </div>
+      <div className="flex justify-end pt-0">
+        <div className="flex items-center gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+          <button
+            onClick={() => navigate('/support')}
+            className="flex h-[41.6px] items-center rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-5 text-sm font-medium text-[#0A140E] transition hover:border-[#FF2200]/40"
+          >
+            Talk to Jessica
+          </button>
+          <button
+            onClick={() => navigate('/add-coverage')}
+            className="flex h-10 items-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00]"
+          >
+            Get covered in minutes
+          </button>
         </div>
-      </Card>
+      </div>
     </div>
   )
 }

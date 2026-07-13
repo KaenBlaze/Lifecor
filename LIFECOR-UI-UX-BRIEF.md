@@ -1,8 +1,8 @@
-# Lifecor Consumer Portal — UI/UX Design Brief
+# Lifecor Consumer Portal - UI/UX Design Brief
 
 **Version:** Phase 1 (Consumer Portal)  
 **Audience:** UI/UX Designer  
-**Scope:** Visual design, interaction design, and responsive layouts only — no engineering specs  
+**Scope:** Visual design, interaction design, and responsive layouts only - no engineering specs  
 **Live prototype reference:** Functional demo exists with placeholder styling; treat this brief as the source of truth for a polished design pass.
 
 ---
@@ -18,7 +18,7 @@ Lifecor is a **direct-to-consumer life insurance carrier portal**. Policyholders
 ### Target user
 - **Primary persona:** Existing policyholder (e.g. John Doe, 35, Texas)
 - **Mindset:** Wants clarity, not jargon. Values speed, transparency, and trust when dealing with money and family protection.
-- **Emotional goals:** Feel secure, informed, and in control — never confused or trapped in paperwork.
+- **Emotional goals:** Feel secure, informed, and in control - never confused or trapped in paperwork.
 
 ### Design north star
 The experience should feel like a **modern fintech app** (clear, fast, confident) wrapped in **insurance trust** (stable, professional, human when it matters). Avoid cold corporate insurance clichés and avoid overly playful startup aesthetics.
@@ -30,9 +30,9 @@ The experience should feel like a **modern fintech app** (clear, fast, confident
 | Principle | What it means in practice |
 |-----------|---------------------------|
 | **Clarity over density** | Lead with the one number or action that matters (coverage amount, next payment, decision outcome). |
-| **Locked-rate confidence** | Repeatedly reinforce that premiums **lock at issue** and never increase — this is a core differentiator. |
+| **Locked-rate confidence** | Repeatedly reinforce that premiums **lock at issue** and never increase - this is a core differentiator. |
 | **Progressive disclosure** | Multi-step flows (quote, health questions, cancellation) reveal one decision at a time. |
-| **Human backup** | Jessica is always one tap away — design should never feel like a dead end. |
+| **Human backup** | Jessica is always one tap away - design should never feel like a dead end. |
 | **Trust by default** | Security cues (encrypted, compliant), clear policy numbers, confirmation IDs, and plain-language summaries. |
 | **Mobile-first, desktop-comfortable** | Most tasks should work on phone; dashboard and application flow benefit from desktop width. |
 
@@ -48,7 +48,7 @@ The experience should feel like a **modern fintech app** (clear, fast, confident
 
 **Designer task:** Refine logo usage guidelines (clear space, min sizes, light/dark backgrounds). Icon may need transparent background treatment for web.
 
-### Color palette (current — open to refinement)
+### Color palette (current - open to refinement)
 
 | Token | Hex | Role |
 |-------|-----|------|
@@ -63,7 +63,7 @@ The experience should feel like a **modern fintech app** (clear, fast, confident
 | Warning | `#D97706` | Referred, review states |
 | Body text | `#1A1A1A` / `#374151` | Primary and secondary copy |
 
-### Typography (current — open to refinement)
+### Typography (current - open to refinement)
 
 | Role | Font | Usage |
 |------|------|--------|
@@ -86,7 +86,7 @@ The experience should feel like a **modern fintech app** (clear, fast, confident
 - Subtle fade-in on page enter (~400ms)
 - Slide-in for mobile nav drawer
 - Loading: spinner on primary buttons; skeleton shimmer for future async states
-- Toast notifications: success (green), error (red), info (neutral) — top or bottom corner, auto-dismiss
+- Toast notifications: success (green), error (red), info (neutral) - top or bottom corner, auto-dismiss
 
 ---
 
@@ -115,7 +115,7 @@ The experience should feel like a **modern fintech app** (clear, fast, confident
 - Cards stack single-column; multi-column grids become 1–2 columns
 
 ### Login (unauthenticated)
-- **Desktop:** 50/50 split — navy brand panel (left) + sign-in form (right)
+- **Desktop:** 50/50 split - navy brand panel (left) + sign-in form (right)
 - **Mobile:** Form only, logo in header area
 
 ---
@@ -183,13 +183,13 @@ States: default, hover, disabled, loading (spinner replaces or accompanies label
 **Purpose:** At-a-glance command center after login.
 
 **Sections (priority order):**
-1. **Welcome header** — personalized greeting
-2. **Coverage hero card** (primary) — face amount ($500,000), product name, "rate locked for life", status badge, 4-stat grid (premium, policy #, term, issued date). Tappable → My Coverage
+1. **Welcome header** - personalized greeting
+2. **Coverage hero card** (primary) - face amount ($500,000), product name, "rate locked for life", status badge, 4-stat grid (premium, policy #, term, issued date). Tappable → My Coverage
 3. **Three secondary cards:**
    - Next payment (amount, date, card on file, autopay status, "Pay now")
    - Beneficiaries summary (names, %, edit link)
    - Talk to Jessica promo card
-4. **Recent activity feed** — payments, policy events, beneficiary changes (tap for detail modal)
+4. **Recent activity feed** - payments, policy events, beneficiary changes (tap for detail modal)
 
 **Design notes:** Coverage amount is the hero. Everything else supports it.
 
@@ -201,7 +201,7 @@ States: default, hover, disabled, loading (spinner replaces or accompanies label
 **Cards (3 products):**
 | Product | Status |
 |---------|--------|
-| Simplified Issue Life | Available — primary product |
+| Simplified Issue Life | Available - primary product |
 | Final Expense | Coming soon |
 | Mortgage Protection | Coming soon |
 
@@ -219,8 +219,8 @@ Each card: icon, name, description, coverage range, term, issue type, CTA or dis
 
 ---
 
-### 6.5 Add Coverage — application flow (`/add-coverage`)
-**Purpose:** End-to-end purchase flow. **Most complex screen — highest design priority.**
+### 6.5 Add Coverage - application flow (`/add-coverage`)
+**Purpose:** End-to-end purchase flow. **Most complex screen - highest design priority.**
 
 #### Step 1: Quote inputs
 - About you: age, state
@@ -238,7 +238,7 @@ Each card: icon, name, description, coverage range, term, issue type, CTA or dis
 - One question at a time (8 yes/no questions)
 - Progress indicator (question X of 8)
 - Yes/No large tap targets
-- Sensitive topics — tone should be calm and non-judgmental
+- Sensitive topics - tone should be calm and non-judgmental
 
 #### Step 4: Review
 - Summary of all inputs before submission
@@ -256,10 +256,10 @@ Each card: icon, name, description, coverage range, term, issue type, CTA or dis
 **B. Underwriting decision**
 - Grid of automated check results (passed / review / flagged)
 - Decision card with outcome-specific styling:
-  - **Approved** — green headline, continue to payment
-  - **Modified** — approved with adjusted premium/benefits
-  - **Referred** — amber, manual review, link to Jessica
-  - **Declined** — red, alternative product suggestion
+  - **Approved** - green headline, continue to payment
+  - **Modified** - approved with adjusted premium/benefits
+  - **Referred** - amber, manual review, link to Jessica
+  - **Declined** - red, alternative product suggestion
 - Side panel: coverage, premium (with strikethrough if modified), issue type, benefits
 
 **C. Payment setup**
@@ -268,7 +268,7 @@ Each card: icon, name, description, coverage range, term, issue type, CTA or dis
 - Order summary sidebar with "Due today" amount
 - CTA: Confirm & activate coverage
 
-**D. Success — "You're covered!"**
+**D. Success - "You're covered!"**
 - Celebration moment (checkmark, centered)
 - Policy summary card (coverage, premium, policy #, effective date, next payment)
 - Actions: View policy, Download policy
@@ -323,7 +323,7 @@ Each card: icon, name, description, coverage range, term, issue type, CTA or dis
 
 ---
 
-### 6.10 Jessica — 24/7 assistant (`/jessica`)
+### 6.10 Jessica - 24/7 assistant (`/jessica`)
 **Purpose:** Conversational support that can take actions.
 
 **Modes:** Chat | Call (toggle)
@@ -395,10 +395,10 @@ Any page → Jessica FAB OR Support → FAQ or chat
 ## 8. Content & tone of voice
 
 ### Voice
-- **Plain language** — say "coverage amount" not "face amount" in consumer-facing copy (internal labels can stay technical)
-- **Confident** — "Your rate is locked for life"
-- **Reassuring** — especially health questions and decline/refer outcomes
-- **Action-oriented** — buttons use verbs: "Start application", "Confirm & activate", "Pay now"
+- **Plain language** - say "coverage amount" not "face amount" in consumer-facing copy (internal labels can stay technical)
+- **Confident** - "Your rate is locked for life"
+- **Reassuring** - especially health questions and decline/refer outcomes
+- **Action-oriented** - buttons use verbs: "Start application", "Confirm & activate", "Pay now"
 
 ### Numbers & formatting
 - Currency: `$500,000`, `$25.22/mo`
@@ -418,9 +418,9 @@ Any page → Jessica FAB OR Support → FAQ or chat
 
 | Breakpoint | Behavior |
 |------------|----------|
-| Mobile | < 768px — drawer nav, stacked cards, full-width CTAs |
-| Tablet | 768–1024px — 2-column grids where applicable |
-| Desktop | > 1024px — sidebar visible, 3-column grids, side summary panels |
+| Mobile | < 768px - drawer nav, stacked cards, full-width CTAs |
+| Tablet | 768–1024px - 2-column grids where applicable |
+| Desktop | > 1024px - sidebar visible, 3-column grids, side summary panels |
 
 **Designer deliverable:** Mobile, tablet, and desktop comps for at minimum: Login, Dashboard, Add Coverage (step 1 + decision + success), Jessica chat, My Coverage.
 
@@ -440,12 +440,12 @@ Any page → Jessica FAB OR Support → FAQ or chat
 ## 11. Deliverables requested from designer
 
 ### Required
-1. **Design system** — colors, type scale, spacing, shadows, radii, component specs
-2. **Logo usage guide** — clear space, backgrounds, favicon
-3. **High-fidelity screens** — all 12 pages listed above (key states for Add Coverage)
-4. **Component library in Figma** — buttons, cards, badges, forms, modals, stepper, chat bubbles
+1. **Design system** - colors, type scale, spacing, shadows, radii, component specs
+2. **Logo usage guide** - clear space, backgrounds, favicon
+3. **High-fidelity screens** - all 12 pages listed above (key states for Add Coverage)
+4. **Component library in Figma** - buttons, cards, badges, forms, modals, stepper, chat bubbles
 5. **Mobile + desktop** layouts for core flows
-6. **Jessica identity** — avatar, chat UI, FAB, call mode
+6. **Jessica identity** - avatar, chat UI, FAB, call mode
 
 ### Nice to have
 7. Empty states (no policies, no payment history, no beneficiaries)
@@ -460,7 +460,7 @@ Any page → Jessica FAB OR Support → FAQ or chat
 
 - Agent/advisor portal
 - Final Expense and Mortgage Protection product flows (shown as "Coming soon" only)
-- Real payment processor UI (Stripe Elements, etc.) — use simplified card-on-file display
+- Real payment processor UI (Stripe Elements, etc.) - use simplified card-on-file display
 - Email/SMS notification templates
 - Native mobile apps
 
@@ -475,7 +475,7 @@ Use this persona consistently across comps:
 | Name | John Doe |
 | Age | 35 |
 | Location | Austin, Texas |
-| Policy | POL-1001 — $500,000 Simplified Issue Life |
+| Policy | POL-1001 - $500,000 Simplified Issue Life |
 | Premium | $25.22/mo (locked) |
 | Term | 20 years |
 | Beneficiary | Jane Doe (Wife), 100% |
@@ -488,7 +488,7 @@ Use this persona consistently across comps:
 1. Should Source Serif 4 + Inter stay, or propose an alternate pairing?
 2. How should "Cor Intelligence" (underwriting engine) be visually distinct from "Jessica" (support)?
 3. Illustration vs photography for login/marketing moments?
-4. Dark mode — in scope or future phase?
+4. Dark mode - in scope or future phase?
 5. Preferred handoff format (Figma dev mode, spacing tokens, export assets)?
 
 ---

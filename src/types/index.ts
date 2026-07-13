@@ -5,6 +5,11 @@ export interface Beneficiary {
   type: 'primary' | 'contingent'
   allocation: number
   dob?: string
+  email?: string
+  phone?: string
+  ssnLast4?: string
+  address?: string
+  note?: string
 }
 
 export interface ActivityItem {
@@ -72,4 +77,22 @@ export interface ToastMessage {
   id: string
   type: 'success' | 'error' | 'info'
   message: string
+}
+
+export interface PolicyDocument {
+  id: string
+  name: string
+  category: 'Policy' | 'Billing' | 'Tax' | 'Notices'
+  date: string
+  size: string
+}
+
+export interface Claim {
+  id: string
+  claimNumber: string
+  policyNumber: string
+  type: string
+  status: 'Submitted' | 'In Review' | 'Approved' | 'Paid' | 'Denied'
+  filedDate: string
+  description?: string
 }

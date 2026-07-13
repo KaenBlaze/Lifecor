@@ -1,15 +1,16 @@
-import { Calendar, CreditCard, Download, HelpCircle, RefreshCw } from 'lucide-react'
+import { Calendar, Download, HelpCircle, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { ConfirmModal, Modal } from '@/components/ui/Modal'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { Switch } from '@/components/ui/Toggle'
 import { useApp } from '@/context/AppContext'
 import { formatCurrency, formatDate } from '@/data/mock'
+import { cn } from '@/lib/utils'
 import type { PaymentRecord } from '@/types'
+
+const cardClass =
+  'rounded-[20px] border border-[#DCD7CD]/70 bg-[#FDFCF8] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 export function PaymentsPage() {
   const {
@@ -64,7 +65,7 @@ export function PaymentsPage() {
   const confirmDisableAutopay = () => {
     toggleAutopay(false)
     setAutopayWarn(false)
-    addToast('info', "Autopay disabled — you'll need to pay manually each month")
+    addToast('info', "Autopay disabled. You'll need to pay manually each month")
   }
 
   const handleSaveMethod = async () => {
@@ -77,89 +78,119 @@ export function PaymentsPage() {
   }
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <PageHeader
-        title="Payments"
-        description="Manage your billing, payment method, and autopay preferences."
-      />
+    <div className="animate-fade-in space-y-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Payments</p>
+          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+            Payments
+          </h1>
+          <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">
+            Manage your billing, payment method, and autopay preferences.
+          </p>
+        </div>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Next payment */}
-        <Card className="lg:col-span-2">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* Next payment + Autopay */}
+      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className={cn(cardClass, 'p-6')}>
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="metric-label">Next payment</p>
-              <p className="metric-value-lg mt-1">{formatCurrency(premium)}</p>
-              <p className="form-hint mt-1 flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5" />
+              <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">
+                Next payment
+              </p>
+              <p className="mt-2 font-display text-5xl font-semibold leading-none tracking-[-1.2px] text-[#0A140E]">
+                {formatCurrency(premium)}
+              </p>
+              <p className="mt-2 flex items-center gap-1.5 text-xs leading-4 text-[#4D5950]">
+                <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
                 {isActive
                   ? `Due ${formatDate(paymentMethod.nextPaymentDate)}`
-                  : 'No payment due — policy cancelled'}
+                  : 'No payment due. Policy cancelled'}
               </p>
             </div>
             {isActive && (
-              <Button onClick={() => setPayEarlyOpen(true)}>Pay early</Button>
+              <button
+                onClick={() => setPayEarlyOpen(true)}
+                className="flex h-10 shrink-0 items-center justify-center rounded-full bg-[#FF2200] px-5 text-sm font-semibold text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00]"
+              >
+                Pay early
+              </button>
             )}
           </div>
           {isActive && paymentMethod.autopay && (
-            <div className="mt-5 rounded-lg bg-lifecor-cream/50 px-4 py-3 text-sm text-gray-600">
+            <div className="mt-5 rounded-2xl border border-[#DCD7CD] bg-[rgba(236,231,221,0.4)] px-4 py-3 text-sm leading-5 text-[rgba(10,20,14,0.75)]">
               Autopay is on. {formatCurrency(premium)} will be charged automatically to your{' '}
               {paymentMethod.brand} ending in {paymentMethod.last4} on{' '}
               {formatDate(paymentMethod.nextPaymentDate)}.
             </div>
           )}
-        </Card>
+        </div>
 
-        {/* Autopay */}
-        <Card>
-          <h2 className="form-section-title">Autopay</h2>
-          <p className="form-section-lead mt-1">
+        <div className={cn(cardClass, 'p-6')}>
+          <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">
+            Autopay
+          </h2>
+          <p className="mt-1.5 text-sm leading-5 text-[#4D5950]">
             Automatically pay your premium each month so coverage never lapses.
           </p>
-          <div className="mt-4 flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/50 px-4 py-3">
-            <span className="text-sm font-medium text-gray-700">
+          <div className="mt-5 flex items-center justify-between rounded-2xl bg-[rgba(236,231,221,0.4)] px-4 py-3">
+            <span className="text-sm font-medium text-[#0A140E]">
               {paymentMethod.autopay ? 'Enabled' : 'Disabled'}
             </span>
             <Switch checked={paymentMethod.autopay} onChange={handleAutopayChange} />
           </div>
-        </Card>
+        </div>
       </div>
 
-      {/* Payment method */}
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="form-section-title">Payment method on file</h2>
-          <Button variant="outline" onClick={() => setUpdateOpen(true)}>
-            Update
-          </Button>
-        </div>
-        <div className="mt-4 flex items-center gap-4 rounded-lg border border-gray-100 bg-gray-50/50 p-4">
-          <div className="rounded-lg bg-white p-2.5 shadow-sm">
-            <CreditCard className="h-5 w-5 text-lifecor-navy" />
-          </div>
+      {/* Payment method (dark) */}
+      <div
+        className={cn(
+          cardClass,
+          'border-[#DCD7CD]/70 bg-[#163824] p-5 text-[#F9F5EA]',
+        )}
+      >
+        <p className="text-xs font-semibold tracking-[1.68px] text-[rgba(249,245,234,0.6)] uppercase">
+          Payment method
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <span className="flex h-10 w-14 items-center justify-center rounded-[10px] bg-white/10 font-display text-xs font-semibold text-[#F9F5EA]">
+            VISA
+          </span>
           <div>
-            <p className="font-medium text-gray-900">
-              {paymentMethod.brand} ending in {paymentMethod.last4}
+            <p className="text-base font-medium leading-6 text-[#F9F5EA]">
+              •••• {paymentMethod.last4}
             </p>
-            <p className="text-sm text-gray-500">Expires 08/28 · {policy.paymentMode} billing</p>
+            <p className="text-xs leading-4 text-[rgba(249,245,234,0.6)]">Expires 08/28</p>
+          </div>
+          <div className="ml-auto">
+            <button
+              onClick={() => setUpdateOpen(true)}
+              className="flex h-7 items-center justify-center rounded-full bg-[#FF2200] px-3 text-xs font-medium text-[#FCFCFC] transition hover:bg-[#e01e00]"
+            >
+              Update
+            </button>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Payment history */}
-      <Card className="overflow-hidden p-0">
-        <div className="border-b border-gray-100 px-5 py-4">
-          <h2 className="form-section-title">Payment history</h2>
+      <div className={cn(cardClass, 'overflow-hidden')}>
+        <div className="px-6 pt-6 pb-2">
+          <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">
+            Payment history
+          </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs text-gray-400">
-                <th className="px-5 py-3 font-medium">Date</th>
-                <th className="px-5 py-3 font-medium">Amount</th>
-                <th className="px-5 py-3 font-medium">Method</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3" />
+              <tr className="text-left text-xs font-normal tracking-[1.2px] text-[#4D5950] uppercase">
+                <th className="px-6 py-3 font-normal">Date</th>
+                <th className="px-6 py-3 font-normal">Amount</th>
+                <th className="px-6 py-3 font-normal">Method</th>
+                <th className="px-6 py-3 font-normal">Status</th>
+                <th className="px-6 py-3 text-right font-normal">Receipt</th>
               </tr>
             </thead>
             <tbody>
@@ -167,17 +198,34 @@ export function PaymentsPage() {
                 <tr
                   key={record.id}
                   onClick={() => setReceipt(record)}
-                  className="cursor-pointer border-b border-gray-50 transition last:border-0 hover:bg-gray-50/60"
+                  className="cursor-pointer border-t border-[#DCD7CD]/70 transition hover:bg-[rgba(236,231,221,0.35)]"
                 >
-                  <td className="px-5 py-3.5 text-gray-700">{formatDate(record.date)}</td>
-                  <td className="px-5 py-3.5 font-medium text-gray-900">
+                  <td className="px-6 py-[17px] text-[rgba(10,20,14,0.85)]">
+                    {formatDate(record.date)}
+                  </td>
+                  <td className="px-6 py-[17px] font-semibold text-[#0A140E]">
                     {formatCurrency(record.amount)}
                   </td>
-                  <td className="px-5 py-3.5 text-gray-500">{record.method}</td>
-                  <td className="px-5 py-3.5">
-                    <Badge status={record.status} label={record.status === 'paid' ? 'Paid' : record.status === 'failed' ? 'Failed' : 'Refunded'} />
+                  <td className="px-6 py-[17px] text-[rgba(10,20,14,0.75)]">{record.method}</td>
+                  <td className="px-6 py-[17px]">
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                        record.status === 'paid'
+                          ? 'border-[#CCDDCC] text-[#163824]'
+                          : record.status === 'failed'
+                            ? 'border-red-200 bg-red-50 text-red-600'
+                            : 'border-[#DCD7CD] text-[#4D5950]',
+                      )}
+                    >
+                      {record.status === 'paid'
+                        ? 'Paid'
+                        : record.status === 'failed'
+                          ? 'Failed'
+                          : 'Refunded'}
+                    </span>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
+                  <td className="px-6 py-[17px] text-right">
                     {record.status === 'failed' ? (
                       <div className="flex justify-end gap-2">
                         <button
@@ -191,22 +239,22 @@ export function PaymentsPage() {
                             })
                             addToast('success', 'Payment retried successfully')
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-lifecor-orange hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#FF2200] hover:underline"
                         >
                           <RefreshCw className="h-3 w-3" /> Retry
                         </button>
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
-                            navigate('/jessica')
+                            navigate('/support')
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-lifecor-orange"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#4D5950] hover:text-[#FF2200]"
                         >
                           <HelpCircle className="h-3 w-3" /> Why did this fail?
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-400">Receipt</span>
+                      <span className="text-xs font-medium text-[#4D5950]">Receipt</span>
                     )}
                   </td>
                 </tr>
@@ -214,7 +262,7 @@ export function PaymentsPage() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
 
       {/* Pay early confirmation */}
       <ConfirmModal
@@ -248,11 +296,7 @@ export function PaymentsPage() {
             <Button variant="outline" className="w-full sm:w-auto" onClick={() => setUpdateOpen(false)}>
               Cancel
             </Button>
-            <Button
-              loading={savingMethod}
-              className="w-full sm:w-auto"
-              onClick={handleSaveMethod}
-            >
+            <Button loading={savingMethod} className="w-full sm:w-auto" onClick={handleSaveMethod}>
               Save method
             </Button>
           </>
@@ -284,7 +328,7 @@ export function PaymentsPage() {
               }}
               className="form-input"
             />
-            <p className="form-hint">Mocked for demo — enter the last 4 digits.</p>
+            <p className="form-hint">Mocked for demo. Enter the last 4 digits.</p>
           </div>
         </div>
       </Modal>
@@ -329,9 +373,7 @@ export function PaymentsPage() {
             </div>
             <div className="flex justify-between">
               <dt className="text-gray-500">Status</dt>
-              <dd>
-                <Badge status={receipt.status} label={receipt.status === 'paid' ? 'Paid' : receipt.status} />
-              </dd>
+              <dd className="font-medium capitalize text-gray-900">{receipt.status}</dd>
             </div>
           </dl>
         )}
