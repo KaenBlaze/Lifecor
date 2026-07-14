@@ -36,7 +36,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col bg-[#F9F3E6] lg:flex-row">
       {/* Left brand panel — Figma: linear-gradient(135deg, #163824 → #002112) */}
       <aside
-        className="relative flex min-h-[44vh] flex-col overflow-hidden text-[#F9F5EA] lg:min-h-screen lg:w-1/2"
+        className="relative flex flex-col overflow-hidden text-[#F9F5EA] lg:min-h-screen lg:w-1/2"
         style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
       >
         {/* Decorative rings + glow (Figma absolute containers) */}
@@ -62,32 +62,32 @@ export function LoginPage() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-1 flex-col px-8 py-8 sm:px-10 lg:px-10 lg:py-10">
+        <div className="relative z-10 flex flex-1 flex-col px-6 py-6 sm:px-10 sm:py-8 lg:px-10 lg:py-10">
           {/* Logo row */}
           <a href="/login" className="inline-flex items-center gap-2.5 self-start" aria-label="Lifecor">
-            <LifecorIcon className="h-[41px] w-[42px]" />
-            <span className="font-serif text-2xl leading-8 tracking-[-0.6px] text-[#F9F5EA] uppercase">
+            <LifecorIcon className="h-10 w-10 sm:h-[41px] sm:w-[42px]" />
+            <span className="font-serif text-[1.75rem] leading-none tracking-[-0.7px] text-[#F9F5EA] uppercase sm:text-[2rem]">
               Lifecor
             </span>
           </a>
 
-          {/* Hero copy — push to bottom area like Figma align-end column */}
-          <div className="mt-12 flex flex-1 flex-col justify-end lg:mt-0">
+          {/* Hero copy — compact on mobile, Figma bottom stack on desktop */}
+          <div className="mt-6 flex flex-1 flex-col justify-end sm:mt-10 lg:mt-0">
             <div className="max-w-[512px]">
               <span className="inline-flex h-6 items-center rounded-full bg-white/10 px-3 text-xs font-medium tracking-[1.68px] text-[#FF2000] uppercase">
                 Members only
               </span>
 
-              <h1 className="mt-4 font-display text-[2rem] font-semibold leading-[0.95] tracking-[-1.2px] text-[#F9F5EA] sm:text-[2.75rem] lg:text-[48px] lg:leading-[46px]">
+              <h1 className="mt-3 font-display text-[1.75rem] font-semibold leading-[1.05] tracking-[-1.2px] text-[#F9F5EA] sm:mt-4 sm:text-[2.75rem] lg:text-[48px] lg:leading-[46px]">
                 Life insurance, built the way you&apos;d want it.
               </h1>
 
-              <p className="mt-4 max-w-[512px] text-base leading-6 text-[#F9F5EA]/75">
+              <p className="mt-3 hidden max-w-[512px] text-base leading-6 text-[#F9F5EA]/75 sm:mt-4 sm:block">
                 Manage your policy, add beneficiaries, review payments, and talk to a real human in
                 seconds. All in one place.
               </p>
 
-              <ul className="mt-8 space-y-3">
+              <ul className="mt-5 hidden space-y-3 sm:mt-8 sm:block">
                 {FEATURES.map((feature) => (
                   <li
                     key={feature}
@@ -100,7 +100,7 @@ export function LoginPage() {
               </ul>
             </div>
 
-            <p className="mt-10 text-xs leading-4 text-[#F9F5EA]/50 lg:mt-10">
+            <p className="mt-6 hidden text-xs leading-4 text-[#F9F5EA]/50 sm:mt-10 sm:block lg:mt-10">
               © 2026 Lifecor · Building America&apos;s next generation life insurance carrier.
             </p>
           </div>
@@ -108,17 +108,9 @@ export function LoginPage() {
       </aside>
 
       {/* Right sign-in panel */}
-      <main className="flex flex-1 items-center justify-center bg-[#F9F3E6] px-6 py-12 sm:px-8 lg:w-1/2 lg:px-6 lg:py-12">
+      <main className="flex flex-1 items-center justify-center bg-[#F9F3E6] px-5 py-8 sm:px-8 sm:py-12 lg:w-1/2 lg:px-6 lg:py-12">
         <div className="w-full max-w-[384px] animate-fade-in">
-          {/* Mobile logo */}
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <LifecorIcon className="h-9 w-9" />
-            <span className="font-serif text-xl tracking-[-0.6px] text-[#0A140E] uppercase">
-              Lifecor
-            </span>
-          </div>
-
-          <h2 className="font-display text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#0A140E]">
+          <h2 className="font-display text-[1.625rem] font-semibold leading-tight tracking-[-0.75px] text-[#0A140E] sm:text-[30px] sm:leading-9">
             Welcome back.
           </h2>
           <p className="mt-2 text-sm leading-5 text-[#4D5950]">
@@ -141,7 +133,7 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className={cn(
-                  'h-[45.6px] rounded-2xl border-[#DCD7CD] bg-[#FDFCF8] px-4 text-sm text-[#0A140E] shadow-none',
+                  'h-12 rounded-2xl border-[#DCD7CD] bg-[#FDFCF8] px-4 text-base text-[#0A140E] shadow-none md:h-[45.6px] md:text-sm',
                   'focus-visible:border-[#163824] focus-visible:ring-[#163824]/15',
                 )}
               />
@@ -162,7 +154,7 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className={cn(
-                  'h-[45.6px] rounded-2xl border-[#DCD7CD] bg-[#FDFCF8] px-4 text-sm text-[#0A140E] shadow-none',
+                  'h-12 rounded-2xl border-[#DCD7CD] bg-[#FDFCF8] px-4 text-base text-[#0A140E] shadow-none md:h-[45.6px] md:text-sm',
                   'focus-visible:border-[#163824] focus-visible:ring-[#163824]/15',
                 )}
               />

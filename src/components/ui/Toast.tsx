@@ -7,11 +7,11 @@ export function ToastContainer() {
   if (toasts.length === 0) return null
 
   return (
-    <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
+    <div className="fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-[60] flex flex-col gap-2 md:inset-x-auto md:bottom-4 md:right-4">
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="animate-slide-in flex items-center gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3 shadow-lg"
+          className="animate-slide-in flex max-w-full items-start gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3 shadow-lg md:max-w-sm md:items-center"
         >
           {toast.type === 'success' && (
             <CheckCircle className="h-5 w-5 shrink-0 text-lifecor-success" />

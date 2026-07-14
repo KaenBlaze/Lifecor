@@ -54,7 +54,7 @@ export function ProductsPage() {
     <div className="animate-fade-in mx-auto max-w-[1152px] space-y-8 py-2">
       <div className="max-w-[720px]">
         <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Products</p>
-        <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
           Products
         </h1>
         <p className="mt-2 text-base leading-6 text-[#4D5950]">
@@ -128,17 +128,17 @@ export function ProductsPage() {
         })}
       </div>
 
-      <div className="flex justify-end pt-0">
-        <div className="flex items-center gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+      <div className="flex justify-stretch pt-0 sm:justify-end">
+        <div className="flex w-full flex-col gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:w-auto sm:flex-row sm:items-center">
           <button
             onClick={() => navigate('/support')}
-            className="flex h-[41.6px] items-center rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-5 text-sm font-medium text-[#0A140E] transition hover:border-[#FF2200]/40"
+            className="flex h-11 w-full items-center justify-center rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-5 text-sm font-medium text-[#0A140E] transition hover:border-[#FF2200]/40 sm:h-[41.6px] sm:w-auto"
           >
             Talk to Jessica
           </button>
           <button
             onClick={() => navigate('/add-coverage')}
-            className="flex h-10 items-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00]"
+            className="flex h-11 w-full items-center justify-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] sm:h-10 sm:w-auto"
           >
             Get covered in minutes
           </button>

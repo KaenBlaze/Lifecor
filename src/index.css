@@ -20,9 +20,14 @@
   --color-lifecor-navy: #163824;
   --color-lifecor-navy-light: #1a4530;
   --color-lifecor-navy-muted: #002112;
-  --font-serif: "Source Serif 4", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  /* Brand type tokens (Figma / Penelope) */
+  --pg-font-serif: "Source Serif 4", Georgia, serif;
+  --pg-font-sans: "Inter", system-ui, sans-serif;
+  /* Tailwind utilities map to the same tokens */
+  --font-serif: var(--pg-font-serif);
+  --font-sans: var(--pg-font-sans);
+  /* Titles use serif (same as logo / page titles) */
+  --font-display: var(--pg-font-serif);
 }
 
 * {
@@ -35,18 +40,32 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--pg-font-sans);
   background: var(--color-lifecor-surface);
   color: #1a1a1a;
   -webkit-font-smoothing: antialiased;
 }
 
-.font-serif {
-  font-family: var(--font-serif);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--pg-font-serif);
+}
+
+.font-serif,
+.font-display {
+  font-family: var(--pg-font-serif);
+}
+
+.font-sans {
+  font-family: var(--pg-font-sans);
 }
 
 .page-title {
-  font-family: var(--font-serif);
+  font-family: var(--pg-font-serif);
   font-size: 1.875rem;
   font-weight: 600;
   line-height: 1.2;
@@ -102,8 +121,14 @@ body {
   border-radius: 0.5rem;
   border: 1px solid #e5e7eb;
   padding: 0.625rem 1rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+@media (min-width: 768px) {
+  .form-input {
+    font-size: 0.875rem;
+  }
 }
 
 .form-input:focus {
@@ -140,7 +165,7 @@ body {
 }
 
 .metric-value {
-  font-family: var(--font-serif);
+  font-family: var(--pg-font-serif);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
@@ -148,7 +173,7 @@ body {
 }
 
 .metric-value-lg {
-  font-family: var(--font-serif);
+  font-family: var(--pg-font-serif);
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.15;
@@ -194,14 +219,22 @@ body {
 .lifecor-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -2.5px;
+  width: 24px;
+  height: 24px;
+  margin-top: -5.5px;
   border-radius: 50%;
   background: #ff2200;
   border: none;
   cursor: pointer;
   box-shadow: 0 0 0 0 transparent;
+}
+
+@media (min-width: 768px) {
+  .lifecor-range::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -2.5px;
+  }
 }
 
 .lifecor-range::-moz-range-track {
@@ -217,12 +250,19 @@ body {
 }
 
 .lifecor-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #ff2200;
   border: none;
   cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .lifecor-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 @keyframes fadeIn {

@@ -77,39 +77,39 @@ export function SupportPage() {
   const callback = () => addToast('info', 'A team member will call you within 15 minutes')
 
   return (
-    <div className="animate-fade-in mx-auto flex max-w-[1152px] flex-col py-2 md:h-[calc(100vh-8rem)] md:min-h-[560px]">
+    <div className="animate-fade-in mx-auto flex max-w-[1152px] flex-col py-2 max-md:-mx-4 max-md:h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom,0px))] max-md:min-h-0 max-md:overflow-hidden max-md:px-4 md:h-[calc(100vh-8rem)] md:min-h-[560px]">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-xl">
+      <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 max-w-xl">
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Concierge</p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             Talk to Jessica
           </h1>
-          <p className="mt-2 text-base leading-6 text-[#4D5950]">Your 24/7 Lifecor representative</p>
+          <p className="mt-2 hidden text-base leading-6 text-[#4D5950] sm:block">Your 24/7 Lifecor representative</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="flex h-7 items-center justify-center rounded-full bg-[#FF2200] px-3 text-xs font-medium text-white"
+            className="flex h-10 items-center justify-center rounded-full bg-[#FF2200] px-4 text-sm font-medium text-white md:h-7 md:px-3 md:text-xs"
           >
             Chat
           </button>
           <button
             type="button"
             onClick={callback}
-            className="flex h-7 items-center gap-1.5 rounded-full bg-[#FDFCF8] px-3 text-xs font-medium text-[#4A5565] shadow-[0px_1px_2px_rgba(15,25,18,0.04)] transition hover:text-[#0A140E]"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-[#FDFCF8] px-4 text-sm font-medium text-[#4A5565] shadow-[0px_1px_2px_rgba(15,25,18,0.04)] transition hover:text-[#0A140E] md:h-7 md:px-3 md:text-xs"
           >
-            <Phone className="h-3 w-3" strokeWidth={1.5} /> Call
+            <Phone className="h-3.5 w-3.5" strokeWidth={1.5} /> Call
           </button>
         </div>
       </div>
 
       {/* Chat card */}
-      <div className="mt-8 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] md:max-h-[680px]">
-        <div className="flex-1 space-y-4 overflow-y-auto bg-[rgba(236,231,221,0.3)] p-4">
+      <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] md:mt-8 md:max-h-[680px]">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[rgba(236,231,221,0.3)] p-3 sm:p-4">
           {jessicaHistory.map((msg) => (
             <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] md:max-w-[688px] ${msg.role === 'user' ? 'text-right' : ''}`}>
+              <div className={`max-w-[88%] md:max-w-[688px] ${msg.role === 'user' ? 'text-right' : ''}`}>
                 <div
                   className={`inline-block px-3.5 py-2 text-sm leading-[19px] ${
                     msg.role === 'assistant'
@@ -143,13 +143,13 @@ export function SupportPage() {
         </div>
 
         {/* Quick topics */}
-        <div className="flex flex-wrap gap-2 border-t border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] px-4 py-2">
+        <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] px-3 py-2 sm:flex-wrap sm:overflow-visible sm:px-4">
           {QUICK_TOPICS.map((topic) => (
             <button
               key={topic.key}
               type="button"
               onClick={() => send(topic.label, topic.key)}
-              className="rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-1 text-xs leading-4 text-[#0A140E] transition hover:border-[#FF2200]/40"
+              className="shrink-0 rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-1.5 text-xs leading-4 text-[#0A140E] transition hover:border-[#FF2200]/40"
             >
               {topic.label}
             </button>
@@ -158,7 +158,7 @@ export function SupportPage() {
 
         {/* Composer */}
         <form
-          className="flex items-center gap-2 border-t border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-3"
+          className="flex shrink-0 items-center gap-2 border-t border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-3"
           onSubmit={(e) => {
             e.preventDefault()
             send(input)
@@ -168,17 +168,17 @@ export function SupportPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message..."
-            className="h-[42px] min-w-0 flex-1 rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-4 text-sm text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20"
+            className="h-11 min-w-0 flex-1 rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-4 text-base text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:h-[42px] md:text-sm"
           />
           <button
             type="submit"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF2200] text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF2200] text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00] md:h-10 md:w-10"
           >
             <Send className="h-4 w-4" strokeWidth={1.33} />
           </button>
         </form>
 
-        <div className="bg-[#FDFCF8] px-4 pb-3 pt-0">
+        <div className="hidden bg-[#FDFCF8] px-4 pb-3 pt-0 sm:block">
           <button
             type="button"
             onClick={callback}

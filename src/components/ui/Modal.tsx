@@ -57,22 +57,24 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative my-auto w-full ${widths[size]} overflow-hidden rounded-xl bg-white shadow-xl`}
+        className={`relative my-auto flex max-h-[min(90dvh,720px)] w-full flex-col overflow-hidden rounded-xl bg-white shadow-xl ${widths[size]}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
-          <h3 id="modal-title" className="font-serif text-xl font-semibold text-gray-900">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
+          <h3 id="modal-title" className="pr-2 font-serif text-lg font-semibold text-gray-900 sm:text-xl">
             {title}
           </h3>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="px-6 py-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
+          {children}
+        </div>
         {footer && <ModalFooter align={footerAlign}>{footer}</ModalFooter>}
       </div>
     </ModalOverlay>
@@ -88,7 +90,7 @@ export function ModalFooter({
 }) {
   return (
     <div
-      className={`modal-footer flex flex-col-reverse gap-3 border-t border-gray-100 bg-gray-50/60 px-6 py-4 sm:flex-row sm:items-center ${
+      className={`modal-footer flex shrink-0 flex-col-reverse gap-3 border-t border-gray-100 bg-gray-50/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${
         align === 'between' ? 'sm:justify-between' : 'sm:justify-end'
       }`}
     >

@@ -57,7 +57,7 @@ export function HomePage() {
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">
             Welcome back
           </p>
-          <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.25] tracking-[-1.2px] text-[#0A140E] md:text-[48px] md:leading-[60px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.2px] text-[#0A140E] sm:text-[2rem] md:text-[48px] md:leading-[60px]">
             Good to see you, {user.name.split(' ')[0]}.
           </h1>
           <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">
@@ -73,7 +73,7 @@ export function HomePage() {
 
       {/* Coverage hero */}
       <section
-        className="relative overflow-hidden rounded-3xl p-8 text-[#F9F5EA] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] md:p-10"
+        className="relative overflow-hidden rounded-3xl p-5 text-[#F9F5EA] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] sm:p-8 md:p-10"
         style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -91,34 +91,34 @@ export function HomePage() {
               <Sparkle className="h-3.5 w-3.5" strokeWidth={1.75} />
               Your coverage
             </p>
-            <p className="mt-4 font-display text-[2.75rem] font-semibold leading-[0.95] tracking-[-1.5px] md:text-[60px] md:leading-[57px]">
+            <p className="mt-4 font-display text-[2.25rem] font-semibold leading-[0.95] tracking-[-1.5px] sm:text-[2.75rem] md:text-[60px] md:leading-[57px]">
               {formatCurrency(policy.faceAmount)}
             </p>
             <p className="mt-3 max-w-lg text-base leading-6 text-[#F9F5EA]/75">
               {policy.product} · {policy.termLength}-year term. Your rate is locked for life. No
               medical exam, no surprises.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 onClick={() => navigate('/policy')}
-                className="flex h-10 items-center gap-1.5 rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00]"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] sm:h-10 sm:w-auto"
               >
                 View policy <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
               <button
                 onClick={() => navigate('/add-coverage')}
-                className="flex h-[41.6px] items-center gap-1.5 rounded-full border border-white/25 px-5 text-sm font-medium text-[#F9F5EA] transition hover:bg-white/5"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/25 px-5 text-sm font-medium text-[#F9F5EA] transition hover:bg-white/5 sm:h-[41.6px] sm:w-auto"
               >
                 Add rider
               </button>
-              <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-[#F9F5EA]/80">
+              <span className="flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 text-xs text-[#F9F5EA]/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#00D492]" />
                 Active since {formatDate(policy.issueDate)}
               </span>
             </div>
           </div>
 
-          <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-5 rounded-[20px] border border-white/10 bg-white/5 p-5 lg:w-[442px]">
+          <dl className="grid w-full grid-cols-2 gap-x-4 gap-y-4 rounded-[20px] border border-white/10 bg-white/5 p-4 sm:gap-x-6 sm:gap-y-5 sm:p-5 lg:w-[442px]">
             <HeroStat
               label="Monthly premium"
               value={formatCurrency(policy.monthlyPremium)}
@@ -149,14 +149,14 @@ export function HomePage() {
             {formatDate(paymentMethod.nextPaymentDate)} · {paymentMethod.brand} ••
             {paymentMethod.last4}
           </p>
-          <div className="mt-5 flex items-center justify-between">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <span className="flex items-center gap-1.5 rounded-full bg-[rgba(204,221,204,0.6)] px-2.5 py-1 text-xs font-medium text-[#163824]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#163824]" />
               Autopay {paymentMethod.autopay ? 'on' : 'off'}
             </span>
             <button
               onClick={() => setPayModal(true)}
-              className="flex h-7 items-center gap-1.5 rounded-full bg-[#163824] px-3.5 text-xs font-medium text-[#F9F5EA] transition hover:bg-[#1a4530]"
+              className="flex h-10 min-w-[7rem] items-center justify-center gap-1.5 rounded-full bg-[#163824] px-4 text-sm font-medium text-[#F9F5EA] transition hover:bg-[#1a4530] md:h-7 md:min-w-0 md:px-3.5 md:text-xs"
             >
               Pay now <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -243,17 +243,17 @@ export function HomePage() {
         <h2 className="mb-3 font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
           Quick actions
         </h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
           <QuickAction icon={ShieldCheck} label="View Policy" onClick={() => navigate('/policy')} />
           <QuickAction icon={Wallet} label="Pay" onClick={() => setPayModal(true)} />
           <QuickAction
             icon={Users}
-            label="Update Beneficiaries"
+            label="Beneficiaries"
             onClick={() => navigate('/beneficiaries')}
           />
           <QuickAction
             icon={FolderClosed}
-            label="Download Documents"
+            label="Documents"
             onClick={() => navigate('/documents')}
           />
           <QuickAction icon={FileText} label="File a Claim" onClick={() => navigate('/claims')} />

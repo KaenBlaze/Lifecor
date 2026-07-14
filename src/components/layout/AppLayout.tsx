@@ -17,9 +17,9 @@ export function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex items-center justify-between border-b border-[#DCD7CD]/70 bg-[#F9F3E6]/80 px-4 py-3 md:hidden">
-          <div className="flex items-center gap-2">
-            <LifecorIcon className="h-7 w-7" />
-            <span className="font-serif text-sm tracking-[-0.6px] uppercase text-[#0A140E]">
+          <div className="flex items-center gap-2.5">
+            <LifecorIcon className="h-9 w-9" />
+            <span className="font-serif text-[1.625rem] leading-none tracking-[-0.6px] uppercase text-[#0A140E]">
               Lifecor
             </span>
           </div>
@@ -35,7 +35,7 @@ export function AppLayout() {
         <Topbar />
 
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1152px] px-4 pb-safe-nav pt-4 md:px-10 md:pb-10 md:pt-8">
+          <div className="mx-auto w-full max-w-[1152px] px-4 pb-safe-nav pt-4 md:px-10 md:pb-10 md:pt-8 [&>*]:min-w-0">
             <Outlet />
           </div>
         </main>

@@ -19,7 +19,7 @@ export function DocumentsPage() {
     <div className="animate-fade-in mx-auto max-w-[1152px] space-y-8 py-2">
       <div>
         <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Documents</p>
-        <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
           Documents
         </h1>
         <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">
@@ -32,7 +32,7 @@ export function DocumentsPage() {
           <button
             key={cat}
             onClick={() => setFilter(cat)}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`min-h-10 rounded-full border px-3.5 py-2 text-sm font-medium transition md:min-h-0 md:py-1.5 md:text-xs ${
               filter === cat
                 ? 'border-[#163824] bg-[#163824] text-[#F9F5EA]'
                 : 'border-[#DCD7CD] bg-[#FDFCF8] text-[#4D5950] hover:border-[#163824]/40'

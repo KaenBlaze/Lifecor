@@ -17,7 +17,7 @@ const cardClass =
   'rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 const inputCls =
-  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20'
+  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:text-sm'
 
 const labelCls = 'mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#4D5950] uppercase'
 
@@ -28,7 +28,7 @@ const btnOutline =
   'inline-flex items-center justify-center gap-2 rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-5 py-2.5 text-sm font-medium text-[#0A140E] transition hover:border-[#FF2200]/40'
 
 const btnGhost =
-  'inline-flex items-center justify-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[#FF2200] transition hover:bg-[rgba(244,102,34,0.08)]'
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[#FF2200] transition hover:bg-[rgba(244,102,34,0.08)] md:min-h-0 md:py-1.5'
 
 export function AccountPage() {
   const { user, updateProfile, logout, addToast } = useApp()
@@ -66,7 +66,7 @@ export function AccountPage() {
     <div className="animate-fade-in mx-auto max-w-[1152px] space-y-6 py-2">
       <div>
         <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Account</p>
-        <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
           Account
         </h1>
         <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">Your details, security, and preferences.</p>

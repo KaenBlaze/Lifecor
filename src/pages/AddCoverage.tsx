@@ -304,7 +304,7 @@ export function AddCoveragePage() {
                     {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
                   </div>
                   <span
-                    className={`mt-1.5 max-w-[4.5rem] truncate text-center text-[11px] font-medium leading-4 sm:max-w-none ${
+                    className={`mt-1.5 hidden max-w-[4.5rem] truncate text-center text-[11px] font-medium leading-4 sm:block sm:max-w-none ${
                       active ? 'text-[#FF2200]' : done ? 'text-[#163824]' : 'text-[#4D5950]'
                     }`}
                   >
@@ -325,7 +325,7 @@ export function AddCoveragePage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_434px]">
         {/* Left - form */}
-        <div className="min-w-0">
+        <div className="order-2 min-w-0 lg:order-1">
           {/* STEP 0 - Goal / product */}
           {step === 0 && (
             <Panel className="space-y-4">
@@ -685,12 +685,12 @@ export function AddCoveragePage() {
           )}
 
           {/* Nav */}
-          <div className="mt-8 flex justify-between gap-3">
-            <GreenButton onClick={goBack}>
+          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+            <GreenButton className="w-full justify-center sm:w-auto" onClick={goBack}>
               <ArrowLeft className="h-4 w-4" /> {step === 0 ? 'Save & Exit' : 'Back'}
             </GreenButton>
             {step !== 4 && (
-              <OrangeButton loading={submitting} onClick={goNext}>
+              <OrangeButton className="w-full justify-center sm:w-auto" loading={submitting} onClick={goNext}>
                 {step === 7 ? 'Submit application' : step === 1 && !calcApplied ? 'Use recommended' : 'Continue'}{' '}
                 <ArrowRight className="h-4 w-4" />
               </OrangeButton>
@@ -699,11 +699,11 @@ export function AddCoveragePage() {
         </div>
 
         {/* Right - quote summary */}
-        <div className="lg:sticky lg:top-4">
+        <div className="order-1 lg:sticky lg:top-4 lg:order-2">
           <div className="space-y-4">
-            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 text-center shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-5 text-center shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:p-6">
               <p className="text-[11.2px] font-semibold tracking-[1.792px] text-[#4D5950] uppercase">Your monthly premium</p>
-              <p className="mt-2 font-display text-5xl font-semibold leading-none tracking-[-1.2px] text-[#FF2200]">
+              <p className="mt-2 font-display text-[2.5rem] font-semibold leading-none tracking-[-1.2px] text-[#FF2200] sm:text-5xl">
                 {formatCurrency(premium)}
               </p>
               <p className="mt-1 text-xs leading-4 text-[#4D5950]">Locked at issue · Never increases</p>
@@ -738,13 +738,13 @@ export function AddCoveragePage() {
 
 // ── Sub-components ──
 const inputCls =
-  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20'
+  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:text-sm'
 
 function Header() {
   return (
     <div>
       <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Add coverage</p>
-      <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+      <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
         Add Coverage
       </h1>
       <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">Simple protection. Fast decisioning.</p>
@@ -1030,11 +1030,19 @@ function OrangeButton({
   )
 }
 
-function GreenButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function GreenButton({
+  children,
+  onClick,
+  className = '',
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  className?: string
+}) {
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#163824] px-5 py-2.5 text-sm font-medium text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#1a4530]"
+      className={`inline-flex items-center gap-1.5 rounded-full bg-[#163824] px-5 py-2.5 text-sm font-medium text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#1a4530] ${className}`}
     >
       {children}
     </button>

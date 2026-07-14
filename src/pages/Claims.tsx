@@ -15,7 +15,7 @@ const cardClass =
   'rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 const inputCls =
-  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20'
+  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:text-sm'
 
 const btnPrimary =
   'inline-flex items-center justify-center gap-2 rounded-full bg-[#FF2200] px-5 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] disabled:opacity-60'
@@ -91,7 +91,7 @@ export function ClaimsPage() {
       <div className="mx-auto max-w-xl animate-fade-in space-y-6 py-2">
         <div>
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Claims</p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             File a claim
           </h1>
           <p className="mt-2 text-base leading-6 text-[#4D5950]">A few simple steps. We'll guide you through it.</p>
@@ -182,15 +182,15 @@ export function ClaimsPage() {
           </div>
         )}
 
-        <div className="flex justify-between gap-3">
-          <button type="button" className={btnGreen} onClick={() => (step > 0 ? setStep(step - 1) : reset())}>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <button type="button" className={`${btnGreen} w-full sm:w-auto`} onClick={() => (step > 0 ? setStep(step - 1) : reset())}>
             <ArrowLeft className="h-4 w-4" />
             {step === 0 ? 'Cancel' : 'Back'}
           </button>
           {step < 2 ? (
             <button
               type="button"
-              className={btnPrimary}
+              className={`${btnPrimary} w-full sm:w-auto`}
               onClick={() => {
                 if (step === 0 && !type) return addToast('error', 'Please choose a claim type')
                 setStep(step + 1)
@@ -200,7 +200,7 @@ export function ClaimsPage() {
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
-            <button type="button" className={btnPrimary} disabled={submitting} onClick={handleSubmit}>
+            <button type="button" className={`${btnPrimary} w-full sm:w-auto`} disabled={submitting} onClick={handleSubmit}>
               {submitting && (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               )}
@@ -217,7 +217,7 @@ export function ClaimsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Claims</p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             Claims
           </h1>
           <p className="mt-2 text-base leading-6 text-[#4D5950]">File a new claim or track an existing one.</p>
@@ -253,8 +253,8 @@ export function ClaimsPage() {
       ) : (
         <div className="space-y-3">
           {claims.map((claim) => (
-            <div key={claim.id} className={`${cardClass} flex items-center justify-between gap-4`}>
-              <div>
+            <div key={claim.id} className={`${cardClass} flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}>
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#0A140E]">{claim.type}</p>
                 <p className="text-xs text-[#4D5950]">
                   {claim.claimNumber} · {claim.policyNumber} · Filed {formatDate(claim.filedDate)}

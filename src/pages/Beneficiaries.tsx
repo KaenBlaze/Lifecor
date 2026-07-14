@@ -142,7 +142,7 @@ export function BeneficiariesPage() {
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">
             Who you're protecting
           </p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             Beneficiaries
           </h1>
           <p className="mt-2 text-base leading-6 text-[#4D5950]">
@@ -294,82 +294,84 @@ function BeneficiaryCard({
   onRemove: () => void
 }) {
   return (
-    <div className={cn(cardClass, 'p-5')}>
-      <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#163824] font-display text-base font-semibold text-[#F9F5EA]">
-          {b.name
-            .split(' ')
-            .map((n) => n[0])
-            .join('')}
-        </span>
+    <div className={cn(cardClass, 'p-4 sm:p-5')}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#163824] font-display text-base font-semibold text-[#F9F5EA]">
+            {b.name
+              .split(' ')
+              .map((n) => n[0])
+              .join('')}
+          </span>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
-              {b.name}
-            </p>
-            <span className="rounded-full bg-[#ECE7DD] px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(10,20,14,0.7)]">
-              {b.relationship}
-            </span>
-            <span className="flex items-center gap-1 rounded-full bg-[rgba(244,102,34,0.15)] px-2 py-0.5 text-[10px] font-semibold tracking-[0.5px] text-[#FF2200] uppercase">
-              <Star className="h-3 w-3" strokeWidth={1.5} /> {b.type}
-            </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+                {b.name}
+              </p>
+              <span className="rounded-full bg-[#ECE7DD] px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(10,20,14,0.7)]">
+                {b.relationship}
+              </span>
+              <span className="flex items-center gap-1 rounded-full bg-[rgba(244,102,34,0.15)] px-2 py-0.5 text-[10px] font-semibold tracking-[0.5px] text-[#FF2200] uppercase">
+                <Star className="h-3 w-3" strokeWidth={1.5} /> {b.type}
+              </span>
+            </div>
+
+            <div className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+              <Field
+                icon={<Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                label="DOB"
+                value={b.dob ? formatDate(b.dob) : '-'}
+              />
+              <Field
+                icon={<Shield className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                label="SSN"
+                value={b.ssnLast4 ? `•••-••-${b.ssnLast4}` : '-'}
+              />
+              <Field
+                icon={<Mail className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                label="Email"
+                value={b.email ?? '-'}
+              />
+              <Field
+                icon={<Phone className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                label="Phone"
+                value={b.phone ?? '-'}
+              />
+              <Field
+                icon={<MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                label="Address"
+                value={b.address ?? '-'}
+                wide
+              />
+            </div>
+
+            {b.note && (
+              <p className="mt-3 rounded-xl bg-[rgba(236,231,221,0.6)] px-3 py-2 text-xs leading-4 text-[rgba(10,20,14,0.7)]">
+                {b.note}
+              </p>
+            )}
           </div>
-
-          <div className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
-            <Field
-              icon={<Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />}
-              label="DOB"
-              value={b.dob ? formatDate(b.dob) : '-'}
-            />
-            <Field
-              icon={<Shield className="h-3.5 w-3.5" strokeWidth={1.75} />}
-              label="SSN"
-              value={b.ssnLast4 ? `•••-••-${b.ssnLast4}` : '-'}
-            />
-            <Field
-              icon={<Mail className="h-3.5 w-3.5" strokeWidth={1.75} />}
-              label="Email"
-              value={b.email ?? '-'}
-            />
-            <Field
-              icon={<Phone className="h-3.5 w-3.5" strokeWidth={1.75} />}
-              label="Phone"
-              value={b.phone ?? '-'}
-            />
-            <Field
-              icon={<MapPin className="h-3.5 w-3.5" strokeWidth={1.75} />}
-              label="Address"
-              value={b.address ?? '-'}
-              wide
-            />
-          </div>
-
-          {b.note && (
-            <p className="mt-3 rounded-xl bg-[rgba(236,231,221,0.6)] px-3 py-2 text-xs leading-4 text-[rgba(10,20,14,0.7)]">
-              {b.note}
-            </p>
-          )}
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#DCD7CD]/70 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-0 sm:pt-0">
           <span className="font-display text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#FF2200]">
             {b.allocation}%
           </span>
           <div className="flex gap-1">
             <button
               onClick={onEdit}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-[rgba(236,231,221,0.6)]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-[rgba(236,231,221,0.6)] sm:h-8 sm:w-8"
               aria-label="Edit"
             >
-              <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} />
             </button>
             <button
               onClick={onRemove}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-red-50 hover:text-red-500"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#4D5950] transition hover:bg-red-50 hover:text-red-500 sm:h-8 sm:w-8"
               aria-label="Remove"
             >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -410,7 +412,7 @@ function EmptyRow({ text }: { text: string }) {
 }
 
 const modalInputClass =
-  'h-[41.6px] w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 text-sm text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15'
+  'h-12 w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 text-base text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15 md:h-[41.6px] md:text-sm'
 
 const modalLabelClass =
   'mb-1.5 block text-[11.2px] font-semibold leading-[17px] tracking-[1.344px] text-[#4D5950] uppercase'
@@ -545,7 +547,7 @@ function BeneficiaryModal({
               value={form.note}
               onChange={(e) => set('note', e.target.value)}
               placeholder="Any special instructions or preferred contact method."
-              className="min-h-[61.6px] w-full resize-none rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-sm leading-5 text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15"
+              className="min-h-[61.6px] w-full resize-none rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15 md:text-sm"
             />
           </div>
 

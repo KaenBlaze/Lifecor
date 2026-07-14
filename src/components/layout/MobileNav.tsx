@@ -41,7 +41,7 @@ export function MobileNav() {
         <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMoreOpen(false)}>
           <div className="absolute inset-0 bg-black/40 animate-fade-in" />
           <div
-            className="absolute right-0 bottom-[4.25rem] left-0 mx-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl animate-slide-in"
+            className="absolute right-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-0 mx-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-xl animate-slide-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">

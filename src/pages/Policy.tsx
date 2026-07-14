@@ -55,7 +55,7 @@ export function PolicyPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Policy</p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             My coverage
           </h1>
           <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">
@@ -72,7 +72,7 @@ export function PolicyPage() {
 
       {/* Policy hero */}
       <section
-        className="relative overflow-hidden rounded-3xl p-8 text-[#F9F5EA] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] md:p-10"
+        className="relative overflow-hidden rounded-3xl p-5 text-[#F9F5EA] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] sm:p-8 md:p-10"
         style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden>

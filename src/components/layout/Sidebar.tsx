@@ -44,7 +44,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         className="flex h-24 items-center gap-2.5 px-6 pb-8 pt-7"
       >
         <LifecorIcon className="h-[41px] w-[42px]" />
-        <span className="font-serif text-2xl leading-8 tracking-[-0.6px] text-[#F9F5EA] uppercase">
+        <span className="font-serif text-[1.75rem] leading-none tracking-[-0.7px] text-[#F9F5EA] uppercase">
           Lifecor
         </span>
       </a>
