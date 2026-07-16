@@ -219,23 +219,23 @@ export function AddCoveragePage() {
     return (
       <div className="mx-auto max-w-3xl animate-fade-in space-y-5 py-2">
         <div className="text-center">
-          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Underwriting decision</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.75px] text-[#163824]">Instantly Eligible</h1>
-          <p className="mt-1 text-sm text-[#4D5950]">Your application was approved using verified data and risk rules.</p>
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">Underwriting decision</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.75px] text-[#173F2C]">Instantly Eligible</h1>
+          <p className="mt-1 text-sm text-[#6F7782]">Your application was approved using verified data and risk rules.</p>
         </div>
         <Panel>
-          <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Automated underwriting results</h3>
+          <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Automated underwriting results</h3>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {UNDERWRITING_CHECKS.map((c) => (
-              <div key={c.name} className="rounded-2xl border border-[rgba(220,215,205,0.7)] bg-[#F9F3E6] p-3 text-center">
+              <div key={c.name} className="rounded-2xl border border-[rgba(220,215,205,0.7)] bg-[#F7F8FA] p-3 text-center">
                 {c.status === 'passed' ? <CheckCircle className="mx-auto h-5 w-5 text-lifecor-success" /> : <Clock className="mx-auto h-5 w-5 text-lifecor-warning" />}
-                <p className="mt-2 text-xs font-medium text-[#0A140E]">{c.name}</p>
+                <p className="mt-2 text-xs font-medium text-[#21412E]">{c.name}</p>
                 <p className={`text-xs ${c.status === 'passed' ? 'text-lifecor-success' : 'text-lifecor-warning'}`}>{c.status === 'passed' ? 'Passed' : 'Review'}</p>
               </div>
             ))}
           </div>
         </Panel>
-        <div className="rounded-[20px] bg-[#163824] p-6 text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+        <div className="rounded-[20px] bg-[#173F2C] p-6 text-[#FFFFFF] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
           <div className="grid gap-4 sm:grid-cols-2">
             <SummaryTile label="Coverage" value={formatCurrency(coverage)} />
             <SummaryTile label="Premium" value={`${formatCurrency(premium)}/mo`} accent />
@@ -254,12 +254,12 @@ export function AddCoveragePage() {
   if (phase === 'done' && issued) {
     return (
       <div className="mx-auto max-w-2xl animate-fade-in space-y-5 py-4 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ECE7DD]">
-          <CheckCircle className="h-9 w-9 text-[#163824]" />
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F0F2F4]">
+          <CheckCircle className="h-9 w-9 text-[#173F2C]" />
         </div>
         <div>
-          <h1 className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#0A140E]">You're covered!</h1>
-          <p className="mt-1 text-sm text-[#4D5950]">Your new policy is active. Faster. Smarter. Easier.</p>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#21412E]">You're covered!</h1>
+          <p className="mt-1 text-sm text-[#6F7782]">Your new policy is active. Faster. Smarter. Easier.</p>
         </div>
         <Panel className="text-left">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -295,30 +295,30 @@ export function AddCoveragePage() {
                   <div
                     className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                       done
-                        ? 'bg-[#163824] text-[#F9F5EA]'
+                        ? 'bg-[#173F2C] text-[#FFFFFF]'
                         : active
-                          ? 'bg-[#FF2200] text-[#FCFCFC] shadow-[0px_2.2px_6.6px_rgba(15,25,18,0.06),0px_26.4px_52.8px_-22px_rgba(15,25,18,0.18)] scale-[1.1]'
-                          : 'bg-[#ECE7DD] text-[#4D5950]'
+                          ? 'bg-[#FF5A2A] text-[#FCFCFC] shadow-[0px_2.2px_6.6px_rgba(15,25,18,0.06),0px_26.4px_52.8px_-22px_rgba(15,25,18,0.18)] scale-[1.1]'
+                          : 'bg-[#F0F2F4] text-[#6F7782]'
                     }`}
                   >
                     {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
                   </div>
                   <span
                     className={`mt-1.5 hidden max-w-[4.5rem] truncate text-center text-[11px] font-medium leading-4 sm:block sm:max-w-none ${
-                      active ? 'text-[#FF2200]' : done ? 'text-[#163824]' : 'text-[#4D5950]'
+                      active ? 'text-[#FF5A2A]' : done ? 'text-[#173F2C]' : 'text-[#6F7782]'
                     }`}
                   >
                     {label}
                   </span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div className={`mx-1 mt-[17px] h-px min-w-[8px] flex-1 ${i < step ? 'bg-[#163824]' : 'bg-[#DCD7CD]'}`} />
+                  <div className={`mx-1 mt-[17px] h-px min-w-[8px] flex-1 ${i < step ? 'bg-[#173F2C]' : 'bg-[#E8ECEF]'}`} />
                 )}
               </Fragment>
             )
           })}
         </div>
-        <p className="mt-3 text-xs font-medium text-[#4D5950] sm:hidden">
+        <p className="mt-3 text-xs font-medium text-[#6F7782] sm:hidden">
           Step {step + 1} of 8 · {STEPS[step]}
         </p>
       </div>
@@ -335,14 +335,14 @@ export function AddCoveragePage() {
                   <button
                     key={g.key}
                     onClick={() => setGoal(g.key)}
-                    className={`flex w-full items-start justify-between gap-3 rounded-[20px] border-[1.6px] p-5 text-left transition ${goal === g.key ? 'border-[#FF2200] bg-[rgba(244,102,34,0.05)]' : 'border-[#DCD7CD] bg-[#F9F3E6] hover:border-[#FF2200]/50'}`}
+                    className={`flex w-full items-start justify-between gap-3 rounded-[20px] border-[1.6px] p-5 text-left transition ${goal === g.key ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.05)]' : 'border-[#E8ECEF] bg-[#F7F8FA] hover:border-[#FF5A2A]/50'}`}
                   >
                     <div>
-                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{g.label}</p>
-                      <p className="mt-0.5 text-xs leading-4 text-[#4D5950]">{g.description}</p>
-                      <p className="mt-1.5 text-xs font-medium text-[#163824]">{g.product}</p>
+                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">{g.label}</p>
+                      <p className="mt-0.5 text-xs leading-4 text-[#6F7782]">{g.description}</p>
+                      <p className="mt-1.5 text-xs font-medium text-[#173F2C]">{g.product}</p>
                     </div>
-                    {goal === g.key && <Check className="mt-1 h-5 w-5 shrink-0 text-[#FF2200]" strokeWidth={2.5} />}
+                    {goal === g.key && <Check className="mt-1 h-5 w-5 shrink-0 text-[#FF5A2A]" strokeWidth={2.5} />}
                   </button>
                 ))}
               </div>
@@ -354,7 +354,7 @@ export function AddCoveragePage() {
             <div className="space-y-4">
               <Panel>
                 <SectionHead title="How much coverage do you need?" lead="Answer a few questions and we'll recommend a range." />
-                <p className="mt-4 text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">What you'd want to cover</p>
+                <p className="mt-4 text-[11.2px] font-semibold tracking-[1.568px] text-[#6F7782] uppercase">What you'd want to cover</p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   {NEED_FIELDS.map((f) => (
                     <MoneyField key={f.key} label={f.label} value={needs[f.key]} onChange={(v) => setNeeds({ ...needs, [f.key]: v })} />
@@ -364,7 +364,7 @@ export function AddCoveragePage() {
                     <input type="number" min={0} max={40} value={needs.yearsToReplace} onChange={(e) => setNeeds({ ...needs, yearsToReplace: Number(e.target.value) })} className={inputCls} />
                   </div>
                 </div>
-                <p className="mt-5 text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">What you already have (offsets)</p>
+                <p className="mt-5 text-[11.2px] font-semibold tracking-[1.568px] text-[#6F7782] uppercase">What you already have (offsets)</p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   {OFFSET_FIELDS.map((f) => (
                     <MoneyField key={f.key} label={f.label} value={offsets[f.key]} onChange={(v) => setOffsets({ ...offsets, [f.key]: v })} />
@@ -372,21 +372,21 @@ export function AddCoveragePage() {
                 </div>
               </Panel>
 
-              <div className="rounded-[20px] bg-[#163824] p-6 text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
-                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[1.68px] text-[#FF2200] uppercase">
+              <div className="rounded-[20px] bg-[#173F2C] p-6 text-[#FFFFFF] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[1.68px] text-[#FF5A2A] uppercase">
                   <Sparkles className="h-4 w-4" /> Recommended coverage
                 </p>
                 <p className="mt-1 font-display text-3xl font-semibold tracking-[-0.75px]">{formatCurrency(calc.recommended)}</p>
-                <p className="mt-1 text-sm text-[#F9F5EA]/70">
+                <p className="mt-1 text-sm text-[#FFFFFF]/70">
                   Range {formatCurrency(calc.low)} – {formatCurrency(calc.high)}
                 </p>
-                <p className="mt-3 border-t border-white/15 pt-3 text-sm leading-relaxed text-[#F9F5EA]/80">
+                <p className="mt-3 border-t border-white/15 pt-3 text-sm leading-relaxed text-[#FFFFFF]/80">
                   We added {formatCurrency(calc.gross)} of needs and subtracted {formatCurrency(calc.offsets)} you already have. A {suggestTermLength(age)}-year term keeps you covered through your working years.
                 </p>
                 {!calcApplied && (
                   <button
                     onClick={applyRecommended}
-                    className="mt-4 rounded-full bg-[#FF2200] px-4 py-2.5 text-sm font-medium text-[#FCFCFC] transition hover:bg-[#e01e00]"
+                    className="mt-4 rounded-full bg-[#FF5A2A] px-4 py-2.5 text-sm font-medium text-[#FCFCFC] transition hover:bg-[#E84E22]"
                   >
                     Use this amount
                   </button>
@@ -395,7 +395,7 @@ export function AddCoveragePage() {
 
               {calcApplied && (
                 <Panel className="space-y-5">
-                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Fine-tune your plan</p>
+                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Fine-tune your plan</p>
                   <Slider label="Coverage amount" value={formatCurrency(coverage)} min={100000} max={2000000} step={25000} raw={coverage} onChange={setCoverage} minLabel="$100K" maxLabel="$2M" />
                   <div>
                     <Label>Term length</Label>
@@ -404,7 +404,7 @@ export function AddCoveragePage() {
                         <button
                           key={t}
                           onClick={() => setTermLength(t)}
-                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.1)] text-[#FF5A2A]' : 'border-[#E8ECEF] bg-[#F7F8FA] text-[#21412E]'}`}
                         >
                           {t} years
                         </button>
@@ -416,8 +416,8 @@ export function AddCoveragePage() {
                     <input type="number" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="e.g. 40" className={inputCls} />
                   </div>
                   <div className="flex items-center justify-between rounded-2xl bg-[rgba(236,231,221,0.5)] px-4 py-3">
-                    <span className="text-sm text-[#4D5950]">Estimated premium</span>
-                    <span className="font-display text-xl font-semibold text-[#FF2200]">{formatCurrency(premium)}/mo</span>
+                    <span className="text-sm text-[#6F7782]">Estimated premium</span>
+                    <span className="font-display text-xl font-semibold text-[#FF5A2A]">{formatCurrency(premium)}/mo</span>
                   </div>
                   {monthlyBudget && Number(monthlyBudget) > 0 && premium > Number(monthlyBudget) && (
                     <p className="text-xs text-lifecor-warning">
@@ -434,17 +434,17 @@ export function AddCoveragePage() {
             <div className="space-y-4">
               <Panel>
                 <SectionHead title="Your plan" lead="Confirm the plan that fits your family." />
-                <div className="mt-4 rounded-[20px] border-[1.6px] border-[#FF2200] bg-[rgba(244,102,34,0.05)] p-5">
+                <div className="mt-4 rounded-[20px] border-[1.6px] border-[#FF5A2A] bg-[rgba(244,102,34,0.05)] p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{selectedGoal.product}</p>
-                      <p className="text-xs leading-4 text-[#4D5950]">Fast coverage with no medical exam.</p>
+                      <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">{selectedGoal.product}</p>
+                      <p className="text-xs leading-4 text-[#6F7782]">Fast coverage with no medical exam.</p>
                     </div>
-                    <Check className="h-5 w-5 text-[#FF2200]" strokeWidth={2.5} />
+                    <Check className="h-5 w-5 text-[#FF5A2A]" strokeWidth={2.5} />
                   </div>
-                  <div className="mt-4 flex items-baseline gap-2 border-t border-[#FF2200]/20 pt-4">
-                    <span className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#FF2200]">{formatCurrency(premium)}</span>
-                    <span className="text-sm text-[#4D5950]">/month · locked at issue</span>
+                  <div className="mt-4 flex items-baseline gap-2 border-t border-[#FF5A2A]/20 pt-4">
+                    <span className="font-display text-3xl font-semibold tracking-[-0.75px] text-[#FF5A2A]">{formatCurrency(premium)}</span>
+                    <span className="text-sm text-[#6F7782]">/month · locked at issue</span>
                   </div>
                 </div>
                 <div className="mt-4 space-y-4">
@@ -456,7 +456,7 @@ export function AddCoveragePage() {
                         <button
                           key={t}
                           onClick={() => setTermLength(t)}
-                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm font-medium transition ${termLength === t ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.1)] text-[#FF5A2A]' : 'border-[#E8ECEF] bg-[#F7F8FA] text-[#21412E]'}`}
                         >
                           {t} years
                         </button>
@@ -492,7 +492,7 @@ export function AddCoveragePage() {
                         <button
                           key={o}
                           onClick={() => setInfo({ ...info, gender: o })}
-                          className={`flex-1 rounded-2xl border py-2.5 text-sm capitalize transition ${info.gender === o ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] font-medium text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] font-normal text-[#0A140E]'}`}
+                          className={`flex-1 rounded-2xl border py-2.5 text-sm capitalize transition ${info.gender === o ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.1)] font-medium text-[#FF5A2A]' : 'border-[#E8ECEF] bg-[#F7F8FA] font-normal text-[#21412E]'}`}
                         >
                           {o}
                         </button>
@@ -502,7 +502,7 @@ export function AddCoveragePage() {
                 </div>
                 <div>
                   <Input label="Social security number" value={info.ssn} onChange={(v) => setInfo({ ...info, ssn: v })} />
-                  <p className="mt-1 text-xs text-[#4D5950]">Mocked for demo. Not stored or transmitted.</p>
+                  <p className="mt-1 text-xs text-[#6F7782]">Mocked for demo. Not stored or transmitted.</p>
                 </div>
               </Section>
               <Section title="Mailing address" lead="Must match your state of residence for rating." divider>
@@ -519,10 +519,10 @@ export function AddCoveragePage() {
           {/* STEP 4 - Health (adaptive) */}
           {step === 4 && currentHealth && (
             <Panel className="overflow-hidden p-0">
-              <div className="bg-[rgba(236,231,221,0.6)] px-6 py-4">
+              <div className="bg-[#F7F8FA] px-6 py-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{currentHealth.section}</p>
-                  <p className="text-sm font-medium text-[#FF2200]">
+                  <p className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">{currentHealth.section}</p>
+                  <p className="text-sm font-medium text-[#FF5A2A]">
                     {hIdx + 1} of {healthQueue.length}
                   </p>
                 </div>
@@ -530,19 +530,19 @@ export function AddCoveragePage() {
                   {healthQueue.map((_, i) => (
                     <div
                       key={i}
-                      className={`h-1.5 flex-1 rounded-full ${i <= hIdx ? 'bg-[#FF2200]' : 'bg-[#DCD7CD]'}`}
+                      className={`h-1.5 flex-1 rounded-full ${i <= hIdx ? 'bg-[#FF5A2A]' : 'bg-[#E8ECEF]'}`}
                     />
                   ))}
                 </div>
               </div>
               <div className="px-6 py-8">
-                <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#4D5950] uppercase">
+                <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#6F7782] uppercase">
                   Question {hIdx + 1}
                 </p>
-                <h3 className="mt-2 font-display text-2xl font-semibold leading-[33px] tracking-[-0.6px] text-[#0A140E]">
+                <h3 className="mt-2 font-display text-2xl font-semibold leading-[33px] tracking-[-0.6px] text-[#21412E]">
                   {currentHealth.prompt}
                 </h3>
-                {currentHealth.help && <p className="mt-2 text-xs text-[#4D5950]">{currentHealth.help}</p>}
+                {currentHealth.help && <p className="mt-2 text-xs text-[#6F7782]">{currentHealth.help}</p>}
                 <div className="mt-8">
                   <HealthInput
                     key={currentHealth.id}
@@ -561,17 +561,17 @@ export function AddCoveragePage() {
             <div className="space-y-4">
               <Panel>
                 <SectionHead title="Beneficiaries & ownership" lead="Who receives the benefit, and who owns and pays for the policy." />
-                <label className="mt-4 flex items-center gap-2 text-sm text-[#0A140E]">
-                  <input type="checkbox" checked={useSameBeneficiaries} onChange={(e) => setUseSameBeneficiaries(e.target.checked)} className="accent-[#FF2200]" />
+                <label className="mt-4 flex items-center gap-2 text-sm text-[#21412E]">
+                  <input type="checkbox" checked={useSameBeneficiaries} onChange={(e) => setUseSameBeneficiaries(e.target.checked)} className="accent-[#FF5A2A]" />
                   Use the same beneficiaries as my current policy
                 </label>
                 <div className="mt-3 divide-y divide-[rgba(220,215,205,0.7)] rounded-2xl bg-[rgba(236,231,221,0.5)] px-4">
                   {beneficiaries.map((b) => (
                     <div key={b.id} className="flex justify-between py-2.5 text-sm">
-                      <span className="text-[#4D5950]">
+                      <span className="text-[#6F7782]">
                         {b.name} · {b.relationship}
                       </span>
-                      <span className="font-medium text-[#0A140E]">{b.allocation}%</span>
+                      <span className="font-medium text-[#21412E]">{b.allocation}%</span>
                     </div>
                   ))}
                 </div>
@@ -603,14 +603,14 @@ export function AddCoveragePage() {
                 <div className="mt-4 divide-y divide-[rgba(220,215,205,0.7)]">
                   {AUTHORIZATIONS.map((a) => (
                     <label key={a.id} className="flex cursor-pointer items-start gap-3 py-3.5">
-                      <input type="checkbox" checked={!!auths[a.id]} onChange={(e) => setAuths({ ...auths, [a.id]: e.target.checked })} className="mt-1 accent-[#FF2200]" />
+                      <input type="checkbox" checked={!!auths[a.id]} onChange={(e) => setAuths({ ...auths, [a.id]: e.target.checked })} className="mt-1 accent-[#FF5A2A]" />
                       <div>
-                        <p className="text-sm font-medium text-[#0A140E]">{a.label}</p>
-                        <p className="text-xs text-[#4D5950]">{a.description}</p>
+                        <p className="text-sm font-medium text-[#21412E]">{a.label}</p>
+                        <p className="text-xs text-[#6F7782]">{a.description}</p>
                       </div>
                     </label>
                   ))}
-                  <button onClick={() => setAuths(Object.fromEntries(AUTHORIZATIONS.map((a) => [a.id, true])))} className="pt-3.5 text-left text-xs font-semibold text-[#FF2200] hover:underline">
+                  <button onClick={() => setAuths(Object.fromEntries(AUTHORIZATIONS.map((a) => [a.id, true])))} className="pt-3.5 text-left text-xs font-semibold text-[#FF5A2A] hover:underline">
                     Accept all
                   </button>
                 </div>
@@ -618,11 +618,11 @@ export function AddCoveragePage() {
               <Panel>
                 <Label>
                   <span className="flex items-center gap-1.5">
-                    <PenLine className="h-3.5 w-3.5 text-[#FF2200]" /> Electronic signature
+                    <PenLine className="h-3.5 w-3.5 text-[#FF5A2A]" /> Electronic signature
                   </span>
                 </Label>
                 <input value={signature} onChange={(e) => setSignature(e.target.value)} placeholder="Type your full legal name" className={`${inputCls} font-display text-lg`} />
-                <p className="mt-1 text-xs text-[#4D5950]">By typing your name you agree to sign this application electronically.</p>
+                <p className="mt-1 text-xs text-[#6F7782]">By typing your name you agree to sign this application electronically.</p>
               </Panel>
             </div>
           )}
@@ -631,7 +631,7 @@ export function AddCoveragePage() {
           {step === 7 && (
             <div className="space-y-4">
               <Panel>
-                <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">Review your application</h3>
+                <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">Review your application</h3>
                 <dl className="mt-3 space-y-0 text-sm">
                   <ReviewRow label="Goal" value={selectedGoal.label} onEdit={() => setStep(0)} />
                   <ReviewRow label="Coverage" value={formatCurrency(coverage)} onEdit={() => setStep(1)} />
@@ -640,19 +640,19 @@ export function AddCoveragePage() {
                   <ReviewRow label="Tobacco" value={tobacco ? 'Yes' : 'No'} onEdit={() => setStep(2)} />
                   <ReviewRow label="Owner / Payer" value={`${owner === 'self' ? 'Myself' : 'Someone else'} / ${payer === 'self' ? 'Myself' : 'Someone else'}`} onEdit={() => setStep(5)} />
                   <div className="flex justify-between py-3">
-                    <dt className="text-[#4D5950]">Monthly premium</dt>
-                    <dd className="font-display font-medium text-[#FF2200]">{formatCurrency(premium)} (locked)</dd>
+                    <dt className="text-[#6F7782]">Monthly premium</dt>
+                    <dd className="font-display font-medium text-[#FF5A2A]">{formatCurrency(premium)} (locked)</dd>
                   </div>
                 </dl>
               </Panel>
 
               <Panel className="space-y-4">
-                <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Payment</h3>
+                <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Payment</h3>
                 <div className="flex items-center gap-3 rounded-2xl bg-[rgba(236,231,221,0.5)] p-3">
-                  <span className="rounded-[10px] bg-[#163824] px-2.5 py-1.5 text-xs font-bold text-[#F9F5EA]">VISA</span>
+                  <span className="rounded-[10px] bg-[#173F2C] px-2.5 py-1.5 text-xs font-bold text-[#FFFFFF]">VISA</span>
                   <div>
-                    <p className="text-sm font-medium text-[#0A140E]">•••• {paymentMethod.last4}</p>
-                    <p className="text-xs text-[#4D5950]">Expires 08/28 · {info.name}</p>
+                    <p className="text-sm font-medium text-[#21412E]">•••• {paymentMethod.last4}</p>
+                    <p className="text-xs text-[#6F7782]">Expires 08/28 · {info.name}</p>
                   </div>
                 </div>
                 <div>
@@ -662,7 +662,7 @@ export function AddCoveragePage() {
                       <button
                         key={f}
                         onClick={() => setBillingFrequency(f)}
-                        className={`flex-1 rounded-2xl border py-2 text-sm font-medium transition ${billingFrequency === f ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)] text-[#FF2200]' : 'border-[#DCD7CD] bg-[#F9F3E6] text-[#0A140E]'}`}
+                        className={`flex-1 rounded-2xl border py-2 text-sm font-medium transition ${billingFrequency === f ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.1)] text-[#FF5A2A]' : 'border-[#E8ECEF] bg-[#F7F8FA] text-[#21412E]'}`}
                       >
                         {f}
                       </button>
@@ -670,14 +670,14 @@ export function AddCoveragePage() {
                   </div>
                 </div>
                 <label className="flex items-center justify-between">
-                  <span className="text-sm text-[#4D5950]">Enable autopay</span>
-                  <input type="checkbox" checked={autopay} onChange={(e) => setAutopay(e.target.checked)} className="h-4 w-4 accent-[#FF2200]" />
+                  <span className="text-sm text-[#6F7782]">Enable autopay</span>
+                  <input type="checkbox" checked={autopay} onChange={(e) => setAutopay(e.target.checked)} className="h-4 w-4 accent-[#FF5A2A]" />
                 </label>
               </Panel>
 
-              <label className="flex items-start gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
-                <input type="checkbox" checked={paymentAuthorized} onChange={(e) => setPaymentAuthorized(e.target.checked)} className="mt-0.5 accent-[#FF2200]" />
-                <span className="text-sm text-[#4D5950]">
+              <label className="flex items-start gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+                <input type="checkbox" checked={paymentAuthorized} onChange={(e) => setPaymentAuthorized(e.target.checked)} className="mt-0.5 accent-[#FF5A2A]" />
+                <span className="text-sm text-[#6F7782]">
                   I authorize Lifecor to charge {formatCurrency(premium)} today and on the {billingFrequency.toLowerCase()} schedule going forward.
                 </span>
               </label>
@@ -701,19 +701,19 @@ export function AddCoveragePage() {
         {/* Right - quote summary */}
         <div className="order-1 lg:sticky lg:top-4 lg:order-2">
           <div className="space-y-4">
-            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-5 text-center shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:p-6">
-              <p className="text-[11.2px] font-semibold tracking-[1.792px] text-[#4D5950] uppercase">Your monthly premium</p>
-              <p className="mt-2 font-display text-[2.5rem] font-semibold leading-none tracking-[-1.2px] text-[#FF2200] sm:text-5xl">
+            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-5 text-center shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:p-6">
+              <p className="text-[11.2px] font-semibold tracking-[1.792px] text-[#6F7782] uppercase">Your monthly premium</p>
+              <p className="mt-2 font-display text-[2.5rem] font-semibold leading-none tracking-[-1.2px] text-[#FF5A2A] sm:text-5xl">
                 {formatCurrency(premium)}
               </p>
-              <p className="mt-1 text-xs leading-4 text-[#4D5950]">Locked at issue · Never increases</p>
+              <p className="mt-1 text-xs leading-4 text-[#6F7782]">Locked at issue · Never increases</p>
             </div>
-            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
-              <p className="flex items-center gap-2 text-xs font-medium text-[#163824]">
+            <div className="rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+              <p className="flex items-center gap-2 text-xs font-medium text-[#173F2C]">
                 <Shield className="h-3.5 w-3.5" /> Your information is secure
               </p>
-              <h3 className="mt-4 font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Quote details</h3>
-              <p className="mt-0 text-xs leading-4 text-[#4D5950]">
+              <h3 className="mt-4 font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Quote details</h3>
+              <p className="mt-0 text-xs leading-4 text-[#6F7782]">
                 {formatCurrency(coverage)} · {termLength}-year {selectedGoal.product}
               </p>
               <div className="mt-4 text-sm">
@@ -725,7 +725,7 @@ export function AddCoveragePage() {
                 <SummaryRow label="Tobacco" value={tobacco ? 'Yes' : 'No'} />
                 <SummaryRow label="Issue Type" value="Simplified" last />
               </div>
-              <div className="mt-5 rounded-2xl bg-[rgba(236,231,221,0.5)] px-3 py-2.5 text-xs leading-4 text-[#4D5950]">
+              <div className="mt-5 rounded-2xl bg-[rgba(236,231,221,0.5)] px-3 py-2.5 text-xs leading-4 text-[#6F7782]">
                 This quote is an estimate based on the information provided and is not a guarantee of coverage. Rate locked at issue.
               </div>
             </div>
@@ -738,16 +738,16 @@ export function AddCoveragePage() {
 
 // ── Sub-components ──
 const inputCls =
-  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:text-sm'
+  'w-full rounded-2xl border border-[#E8ECEF] bg-[#F7F8FA] px-3 py-2.5 text-base leading-5 text-[#21412E] focus:border-[#FF5A2A] focus:outline-none focus:ring-2 focus:ring-[#FF5A2A]/20 md:text-sm'
 
 function Header() {
   return (
     <div>
-      <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Add coverage</p>
-      <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
+      <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">Add coverage</p>
+      <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#21412E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
         Add Coverage
       </h1>
-      <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">Simple protection. Fast decisioning.</p>
+      <p className="mt-2 max-w-xl text-base leading-6 text-[#6F7782]">Simple protection. Fast decisioning.</p>
     </div>
   )
 }
@@ -755,7 +755,7 @@ function Header() {
 function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-7 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] ${className}`}
+      className={`rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-7 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] ${className}`}
     >
       {children}
     </div>
@@ -765,8 +765,8 @@ function Panel({ children, className = '' }: { children: React.ReactNode; classN
 function SectionHead({ title, lead }: { title: string; lead: string }) {
   return (
     <div>
-      <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">{title}</h2>
-      <p className="mt-1 text-sm leading-5 text-[#4D5950]">{lead}</p>
+      <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">{title}</h2>
+      <p className="mt-1 text-sm leading-5 text-[#6F7782]">{lead}</p>
     </div>
   )
 }
@@ -775,8 +775,8 @@ function Section({ title, lead, children, divider }: { title: string; lead: stri
   return (
     <section className={divider ? 'space-y-4 border-t border-[rgba(220,215,205,0.7)] pt-6' : 'space-y-4'}>
       <div>
-        <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">{title}</h3>
-        <p className="mt-1 text-sm leading-5 text-[#4D5950]">{lead}</p>
+        <h3 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">{title}</h3>
+        <p className="mt-1 text-sm leading-5 text-[#6F7782]">{lead}</p>
       </div>
       <div className="space-y-4">{children}</div>
     </section>
@@ -785,7 +785,7 @@ function Section({ title, lead, children, divider }: { title: string; lead: stri
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#4D5950] uppercase">
+    <label className="mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#6F7782] uppercase">
       {children}
     </label>
   )
@@ -805,7 +805,7 @@ function MoneyField({ label, value, onChange }: { label: string; value: number; 
     <div>
       <Label>{label}</Label>
       <div className="relative">
-        <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-[#4D5950]">$</span>
+        <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-[#6F7782]">$</span>
         <input
           type="number"
           min={0}
@@ -843,8 +843,8 @@ function Slider({
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <label className="text-sm font-semibold text-[#0A140E]">{label}</label>
-        <span className="font-display text-xl font-semibold leading-7 text-[#FF2200]">{value}</span>
+        <label className="text-sm font-semibold text-[#21412E]">{label}</label>
+        <span className="font-display text-xl font-semibold leading-7 text-[#FF5A2A]">{value}</span>
       </div>
       <input
         type="range"
@@ -855,11 +855,11 @@ function Slider({
         onChange={(e) => onChange(Number(e.target.value))}
         className="lifecor-range"
         style={{
-          background: `linear-gradient(to right, #FF2200 0%, #FF2200 ${pct}%, #0A140E ${pct}%, #0A140E 100%)`,
+          background: `linear-gradient(to right, #FF5A2A 0%, #FF5A2A ${pct}%, #21412E ${pct}%, #21412E 100%)`,
         }}
       />
       {(minLabel || maxLabel) && (
-        <div className="mt-1 flex justify-between text-xs leading-4 text-[#4D5950]">
+        <div className="mt-1 flex justify-between text-xs leading-4 text-[#6F7782]">
           <span>{minLabel}</span>
           <span>{maxLabel}</span>
         </div>
@@ -896,7 +896,7 @@ function HealthInput({
           <button
             key={o}
             onClick={() => onAnswer(o)}
-            className="rounded-[20px] border border-[#DCD7CD] bg-[#F9F3E6] px-5 py-5 text-left font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E] transition hover:border-[#FF2200]"
+            className="rounded-[20px] border border-[#E8ECEF] bg-[#F7F8FA] px-5 py-5 text-left font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E] transition hover:border-[#FF5A2A]"
           >
             {o}
           </button>
@@ -958,13 +958,13 @@ function HealthChoice({ onClick, title, sub }: { onClick: () => void; title: str
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-start rounded-[20px] border border-[#DCD7CD] bg-[#F9F3E6] p-5 text-left transition hover:border-[#FF2200]"
+      className="flex flex-col items-start rounded-[20px] border border-[#E8ECEF] bg-[#F7F8FA] p-5 text-left transition hover:border-[#FF5A2A]"
     >
       <span className="flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.67px] border-[#4D5950]" />
-        <span className="font-display text-lg font-semibold capitalize tracking-[-0.45px] text-[#0A140E]">{title}</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.67px] border-[#6F7782]" />
+        <span className="font-display text-lg font-semibold capitalize tracking-[-0.45px] text-[#21412E]">{title}</span>
       </span>
-      <span className="mt-1 text-xs leading-4 text-[#4D5950]">{sub}</span>
+      <span className="mt-1 text-xs leading-4 text-[#6F7782]">{sub}</span>
     </button>
   )
 }
@@ -974,8 +974,8 @@ function SummaryRow({ label, value, last }: { label: string; value: string; last
     <div
       className={`flex items-center justify-between py-2.5 text-sm ${last ? '' : 'border-b border-[rgba(220,215,205,0.7)]'}`}
     >
-      <span className="text-[#4D5950]">{label}</span>
-      <span className="font-medium text-[#0A140E]">{value}</span>
+      <span className="text-[#6F7782]">{label}</span>
+      <span className="font-medium text-[#21412E]">{value}</span>
     </div>
   )
 }
@@ -983,11 +983,11 @@ function SummaryRow({ label, value, last }: { label: string; value: string; last
 function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit?: () => void }) {
   return (
     <div className="flex items-center justify-between border-b border-[rgba(220,215,205,0.7)] py-3 last:border-0">
-      <dt className="text-sm text-[#4D5950]">{label}</dt>
+      <dt className="text-sm text-[#6F7782]">{label}</dt>
       <dd className="flex items-center gap-3">
-        <span className="text-sm font-medium text-[#0A140E]">{value}</span>
+        <span className="text-sm font-medium text-[#21412E]">{value}</span>
         {onEdit && (
-          <button onClick={onEdit} className="text-xs font-semibold text-[#FF2200] hover:underline">
+          <button onClick={onEdit} className="text-xs font-semibold text-[#FF5A2A] hover:underline">
             Edit
           </button>
         )}
@@ -999,8 +999,8 @@ function ReviewRow({ label, value, onEdit }: { label: string; value: string; onE
 function SummaryTile({ label, value, accent, dark }: { label: string; value: string; accent?: boolean; dark?: boolean }) {
   return (
     <div>
-      <p className={`text-[10px] font-semibold tracking-[0.08em] uppercase ${dark ? 'text-[#4D5950]' : 'text-white/45'}`}>{label}</p>
-      <p className={`mt-0.5 font-display font-semibold ${accent ? 'text-[#FF2200]' : dark ? 'text-[#0A140E]' : 'text-white'}`}>
+      <p className={`text-[10px] font-semibold tracking-[0.08em] uppercase ${dark ? 'text-[#6F7782]' : 'text-white/45'}`}>{label}</p>
+      <p className={`mt-0.5 font-display font-semibold ${accent ? 'text-[#FF5A2A]' : dark ? 'text-[#21412E]' : 'text-white'}`}>
         {value}
       </p>
     </div>
@@ -1022,7 +1022,7 @@ function OrangeButton({
     <button
       onClick={onClick}
       disabled={loading}
-      className={`inline-flex items-center gap-1.5 rounded-full bg-[#FF2200] px-6 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] disabled:opacity-60 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-[#FF5A2A] px-6 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#E84E22] disabled:opacity-60 ${className}`}
     >
       {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
       {children}
@@ -1042,7 +1042,7 @@ function GreenButton({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full bg-[#163824] px-5 py-2.5 text-sm font-medium text-[#F9F5EA] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#1a4530] ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-[#173F2C] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#1F4A35] ${className}`}
     >
       {children}
     </button>

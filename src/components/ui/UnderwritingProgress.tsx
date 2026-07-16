@@ -51,7 +51,7 @@ export function UnderwritingProgress({ onComplete, applicantName }: Underwriting
 
       <Card className="p-6 md:p-8">
         <div className="mb-6">
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-gray-500">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#6F7782]">
             <span>Underwriting progress</span>
             <span>{progress}%</span>
           </div>
@@ -76,7 +76,7 @@ export function UnderwritingProgress({ onComplete, applicantName }: Underwriting
                   isActive
                     ? 'border-lifecor-orange/30 bg-orange-50/40'
                     : isComplete
-                      ? 'border-gray-100 bg-gray-50/50'
+                      ? 'border-[#E8ECEF] bg-gray-50/50'
                       : 'border-transparent'
                 }`}
               >
@@ -90,14 +90,14 @@ export function UnderwritingProgress({ onComplete, applicantName }: Underwriting
                 <div className="min-w-0 flex-1">
                   <p
                     className={`text-sm font-semibold ${
-                      isComplete ? 'text-gray-900' : isActive ? 'text-gray-900' : 'text-gray-400'
+                      isComplete ? 'text-[#21412E]' : isActive ? 'text-[#21412E]' : 'text-[#A1A9B3]'
                     }`}
                   >
                     {step.label}
                   </p>
                   <p
                     className={`mt-0.5 text-xs ${
-                      isActive ? 'text-gray-600' : isComplete ? 'text-gray-500' : 'text-gray-400'
+                      isActive ? 'text-[#6F7782]' : isComplete ? 'text-[#6F7782]' : 'text-[#A1A9B3]'
                     }`}
                   >
                     {step.detail}
@@ -114,7 +114,7 @@ export function UnderwritingProgress({ onComplete, applicantName }: Underwriting
           })}
         </ul>
 
-        <p className="mt-6 border-t border-gray-100 pt-4 text-center text-xs text-gray-400">
+        <p className="mt-6 border-t border-[#E8ECEF] pt-4 text-center text-xs text-[#A1A9B3]">
           Most applications receive a decision in under 60 seconds
         </p>
       </Card>

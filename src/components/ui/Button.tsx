@@ -10,12 +10,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-lifecor-green text-white hover:bg-lifecor-green-light shadow-sm',
-  secondary: 'bg-lifecor-green-soft text-lifecor-green hover:bg-lifecor-green-soft/70',
-  accent: 'bg-lifecor-orange text-white hover:bg-lifecor-orange-hover shadow-sm',
-  outline: 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50',
-  ghost: 'text-gray-600 hover:bg-gray-100',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary:
+    'bg-[#FF5A2A] text-white hover:bg-[#E84E22] border border-transparent shadow-[0_4px_12px_rgba(255,90,42,0.2)]',
+  secondary: 'bg-white text-[#21412E] border border-[#E8ECEF] hover:bg-[#F7F8FA]',
+  accent:
+    'bg-[#FF5A2A] text-white hover:bg-[#E84E22] border border-transparent shadow-[0_4px_12px_rgba(255,90,42,0.2)]',
+  outline: 'border border-[#E8ECEF] bg-white text-[#21412E] hover:bg-[#F7F8FA]',
+  ghost: 'text-[#6F7782] border border-transparent hover:bg-[#F7F8FA] hover:text-[#21412E]',
+  danger: 'bg-red-600 text-white hover:bg-red-700 border border-transparent',
 }
 
 export function Button({
@@ -29,9 +31,9 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200',
+        'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-all duration-150',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        'active:scale-[0.98]',
+        'hover:scale-[1.02] active:scale-[0.99]',
         variants[variant],
         className,
       )}

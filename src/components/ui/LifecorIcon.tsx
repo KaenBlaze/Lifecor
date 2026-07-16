@@ -15,8 +15,8 @@ export function LifecorIcon({
     <img
       src="/brand/lifecor-star-orange.png"
       alt={title}
-      width={42}
-      height={41}
+      width={72}
+      height={72}
       className={cn('shrink-0 object-contain', className)}
       style={{ borderRadius: 0 }}
       draggable={false}

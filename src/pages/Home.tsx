@@ -25,7 +25,7 @@ import { formatCurrency, formatDate, formatRelativeTime } from '@/data/mock'
 import { cn } from '@/lib/utils'
 
 const cardClass =
-  'rounded-[20px] border border-[#DCD7CD]/70 bg-[#FDFCF8] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
+  'rounded-[20px] border border-[#E8ECEF] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.04)] transition-all duration-150'
 
 export function HomePage() {
   const { user, policy, beneficiaries, paymentMethod, documents, activity, addPayment, addToast } =
@@ -54,27 +54,26 @@ export function HomePage() {
       {/* Header */}
       <header className="relative flex items-end justify-between gap-4">
         <div className="max-w-4xl">
-          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">
             Welcome back
           </p>
-          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.2px] text-[#0A140E] sm:text-[2rem] md:text-[48px] md:leading-[60px]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.2px] text-[#21412E] sm:text-[2rem] md:text-[48px] md:leading-[60px]">
             Good to see you, {user.name.split(' ')[0]}.
           </h1>
-          <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">
+          <p className="mt-2 max-w-xl text-base leading-6 text-[#6F7782]">
             Here's everything about your Lifecor coverage at a glance: policies, payments, and the
             people you're protecting.
           </p>
         </div>
         <div className="hidden shrink-0 text-right sm:block">
-          <p className="text-xs font-medium text-[#0A140E]">{formatDate(new Date().toISOString())}</p>
-          <p className="text-xs text-[#4D5950]">Last sync · just now</p>
+          <p className="text-xs font-medium text-[#21412E]">{formatDate(new Date().toISOString())}</p>
+          <p className="text-xs text-[#6F7782]">Last sync · just now</p>
         </div>
       </header>
 
       {/* Coverage hero */}
       <section
-        className="relative overflow-hidden rounded-3xl p-5 text-[#F9F5EA] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] sm:p-8 md:p-10"
-        style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
+        className="relative overflow-hidden rounded-[24px] bg-[#173F2C] p-5 text-white shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-8 md:p-10"
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           <div className="absolute -right-8 -top-24 h-80 w-80 rounded-full border border-white/10" />
@@ -87,32 +86,32 @@ export function HomePage() {
 
         <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl flex-1">
-            <p className="flex items-center gap-2 text-xs font-semibold tracking-[2.16px] text-[#FF2200] uppercase">
+            <p className="flex items-center gap-2 text-xs font-semibold tracking-[2.16px] text-[#FF5A2A] uppercase">
               <Sparkle className="h-3.5 w-3.5" strokeWidth={1.75} />
               Your coverage
             </p>
             <p className="mt-4 font-display text-[2.25rem] font-semibold leading-[0.95] tracking-[-1.5px] sm:text-[2.75rem] md:text-[60px] md:leading-[57px]">
               {formatCurrency(policy.faceAmount)}
             </p>
-            <p className="mt-3 max-w-lg text-base leading-6 text-[#F9F5EA]/75">
+            <p className="mt-3 max-w-lg text-base leading-6 text-[#FFFFFF]/75">
               {policy.product} · {policy.termLength}-year term. Your rate is locked for life. No
               medical exam, no surprises.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 onClick={() => navigate('/policy')}
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] sm:h-10 sm:w-auto"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#FF5A2A] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#E84E22] sm:h-10 sm:w-auto"
               >
                 View policy <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
               <button
                 onClick={() => navigate('/add-coverage')}
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/25 px-5 text-sm font-medium text-[#F9F5EA] transition hover:bg-white/5 sm:h-[41.6px] sm:w-auto"
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/25 px-5 text-sm font-medium text-[#FFFFFF] transition hover:bg-white/5 sm:h-[41.6px] sm:w-auto"
               >
                 Add rider
               </button>
-              <span className="flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 text-xs text-[#F9F5EA]/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00D492]" />
+              <span className="flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1 text-xs text-[#FFFFFF]/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                 Active since {formatDate(policy.issueDate)}
               </span>
             </div>
@@ -135,28 +134,28 @@ export function HomePage() {
       {/* Next payment / Beneficiaries / Jessica */}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className={cn(cardClass, 'p-5')}>
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#4D5950] uppercase">
-            <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[#ECE7DD]">
-              <CreditCard className="h-4 w-4 text-[#4D5950]" strokeWidth={1.75} />
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#6F7782] uppercase">
+            <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[#F0F2F4]">
+              <CreditCard className="h-4 w-4 text-[#6F7782]" strokeWidth={1.75} />
             </span>
             Next payment
           </p>
-          <p className="mt-3 font-display text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#0A140E]">
+          <p className="mt-3 font-display text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#21412E]">
             {formatCurrency(paymentMethod.nextPaymentAmount)}
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#4D5950]">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#6F7782]">
             <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
             {formatDate(paymentMethod.nextPaymentDate)} · {paymentMethod.brand} ••
             {paymentMethod.last4}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <span className="flex items-center gap-1.5 rounded-full bg-[rgba(204,221,204,0.6)] px-2.5 py-1 text-xs font-medium text-[#163824]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#163824]" />
+            <span className="flex items-center gap-1.5 rounded-full bg-[#DFF3E6] px-2.5 py-1 text-xs font-medium text-[#173F2C]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#173F2C]" />
               Autopay {paymentMethod.autopay ? 'on' : 'off'}
             </span>
             <button
               onClick={() => setPayModal(true)}
-              className="flex h-10 min-w-[7rem] items-center justify-center gap-1.5 rounded-full bg-[#163824] px-4 text-sm font-medium text-[#F9F5EA] transition hover:bg-[#1a4530] md:h-7 md:min-w-0 md:px-3.5 md:text-xs"
+              className="flex h-10 min-w-[7rem] items-center justify-center gap-1.5 rounded-full bg-[#173F2C] px-4 text-sm font-medium text-[#FFFFFF] transition hover:bg-[#1F4A35] md:h-7 md:min-w-0 md:px-3.5 md:text-xs"
             >
               Pay now <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
             </button>
@@ -165,15 +164,15 @@ export function HomePage() {
 
         <div className={cn(cardClass, 'p-5')}>
           <div className="flex items-center justify-between">
-            <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#4D5950] uppercase">
-              <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[#ECE7DD]">
-                <Users className="h-4 w-4 text-[#4D5950]" strokeWidth={1.75} />
+            <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#6F7782] uppercase">
+              <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-[#F0F2F4]">
+                <Users className="h-4 w-4 text-[#6F7782]" strokeWidth={1.75} />
               </span>
               Beneficiaries
             </p>
             <button
               onClick={() => navigate('/beneficiaries')}
-              className="text-xs font-medium text-[#FF2200] hover:underline"
+              className="text-xs font-medium text-[#FF5A2A] hover:underline"
             >
               Edit
             </button>
@@ -182,21 +181,21 @@ export function HomePage() {
             {beneficiaries.map((b) => (
               <div
                 key={b.id}
-                className="flex items-center justify-between rounded-2xl bg-[rgba(236,231,221,0.6)] px-3 py-2.5"
+                className="flex items-center justify-between rounded-2xl bg-[#F7F8FA] px-3 py-2.5"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#163824] text-xs font-semibold text-[#F9F5EA]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#173F2C] text-xs font-semibold text-[#FFFFFF]">
                     {b.name
                       .split(' ')
                       .map((n) => n[0])
                       .join('')}
                   </span>
                   <div>
-                    <p className="text-sm font-medium leading-[18px] text-[#0A140E]">{b.name}</p>
-                    <p className="text-xs text-[#4D5950]">{b.relationship}</p>
+                    <p className="text-sm font-medium leading-[18px] text-[#21412E]">{b.name}</p>
+                    <p className="text-xs text-[#6F7782]">{b.relationship}</p>
                   </div>
                 </div>
-                <span className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+                <span className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
                   {b.allocation}%
                 </span>
               </div>
@@ -204,33 +203,33 @@ export function HomePage() {
           </div>
           <button
             onClick={() => navigate('/beneficiaries')}
-            className="mt-3 flex h-[33.6px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#DCD7CD] text-xs text-[#4D5950] transition hover:border-[#163824]/40 hover:text-[#163824]"
+            className="mt-3 flex h-[33.6px] w-full items-center justify-center gap-1 rounded-xl border border-dashed border-[#E8ECEF] text-xs text-[#6F7782] transition hover:border-[#173F2C]/40 hover:text-[#173F2C]"
           >
             <UserPlus className="h-3.5 w-3.5" /> + Add beneficiary
           </button>
         </div>
 
-        <div className="rounded-[20px] border border-[#DCD7CD]/70 bg-[#163824] p-5 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#F9F5EA]/70 uppercase">
+        <div className="rounded-[20px] border border-[#E8ECEF]/70 bg-[#173F2C] p-5 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]">
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-[1.68px] text-[#FFFFFF]/70 uppercase">
             <span className="flex h-6 w-6 items-center justify-center rounded-[10px] bg-white/10">
-              <LifeBuoy className="h-4 w-4 text-[#FF2200]" strokeWidth={1.75} />
+              <LifeBuoy className="h-4 w-4 text-[#FF5A2A]" strokeWidth={1.75} />
             </span>
             Talk to Jessica
           </p>
-          <p className="mt-3 text-sm leading-5 text-[#F9F5EA]/80">
+          <p className="mt-3 text-sm leading-5 text-[#FFFFFF]/80">
             Your dedicated concierge. 24/7 help with claims, payments, or policy changes.
           </p>
           <div className="mt-5 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF2200] font-display text-sm font-semibold text-[#F9F5EA]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF5A2A] font-display text-sm font-semibold text-[#FFFFFF]">
               J
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-[#F9F5EA]">Jessica Alvarez</p>
-              <p className="text-xs text-[#F9F5EA]/60">Avg reply · 42 sec</p>
+              <p className="text-sm font-medium text-[#FFFFFF]">Jessica Alvarez</p>
+              <p className="text-xs text-[#FFFFFF]/60">Avg reply · 42 sec</p>
             </div>
             <button
               onClick={() => navigate('/support')}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF2200] text-white transition hover:bg-[#e01e00]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF5A2A] text-white transition hover:bg-[#E84E22]"
             >
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -240,7 +239,7 @@ export function HomePage() {
 
       {/* Quick actions */}
       <div>
-        <h2 className="mb-3 font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+        <h2 className="mb-3 font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
           Quick actions
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
@@ -265,26 +264,26 @@ export function HomePage() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className={cn(cardClass, 'p-6')}>
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+            <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
               Documents
             </h3>
             <button
               onClick={() => navigate('/documents')}
-              className="text-xs font-medium text-[#FF2200] hover:underline"
+              className="text-xs font-medium text-[#FF5A2A] hover:underline"
             >
               View all
             </button>
           </div>
-          <div className="mt-4 divide-y divide-[#DCD7CD]/70">
+          <div className="mt-4 divide-y divide-[#E8ECEF]/70">
             {documents.slice(0, 3).map((doc) => (
               <button
                 key={doc.id}
                 onClick={() => navigate('/documents')}
-                className="-mx-1 flex w-full items-center gap-3 rounded-lg px-1 py-3 text-left transition hover:bg-[#F9F3E6]/60"
+                className="-mx-1 flex w-full items-center gap-3 rounded-lg px-1 py-3 text-left transition hover:bg-[#F7F8FA]/60"
               >
-                <FileText className="h-4 w-4 shrink-0 text-[#4D5950]" strokeWidth={1.75} />
-                <span className="min-w-0 flex-1 truncate text-sm text-[#0A140E]">{doc.name}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[#DCD7CD]" />
+                <FileText className="h-4 w-4 shrink-0 text-[#6F7782]" strokeWidth={1.75} />
+                <span className="min-w-0 flex-1 truncate text-sm text-[#21412E]">{doc.name}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#E8ECEF]" />
               </button>
             ))}
           </div>
@@ -295,16 +294,16 @@ export function HomePage() {
           onClick={() => navigate('/claims')}
           className={cn(cardClass, 'flex cursor-pointer items-center gap-4 p-6')}
         >
-          <div className="rounded-[10px] bg-[#ECE7DD] p-3">
-            <FileText className="h-5 w-5 text-[#163824]" strokeWidth={1.75} />
+          <div className="rounded-[10px] bg-[#F0F2F4] p-3">
+            <FileText className="h-5 w-5 text-[#173F2C]" strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-[#0A140E]">File or track a claim</h3>
-            <p className="text-xs text-[#4D5950]">
+            <h3 className="text-sm font-semibold text-[#21412E]">File or track a claim</h3>
+            <p className="text-xs text-[#6F7782]">
               We'll guide you through every step, with Jessica on standby.
             </p>
           </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#DCD7CD]" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#E8ECEF]" />
         </Card>
       </div>
 
@@ -312,12 +311,12 @@ export function HomePage() {
       <div className="grid gap-4 lg:grid-cols-5">
         <div className={cn(cardClass, 'p-6 lg:col-span-3')}>
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
+            <h3 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
               Recent activity
             </h3>
             <button
               onClick={() => navigate('/payments')}
-              className="text-xs font-medium text-[#FF2200] hover:underline"
+              className="text-xs font-medium text-[#FF5A2A] hover:underline"
             >
               View all
             </button>
@@ -328,10 +327,10 @@ export function HomePage() {
                 key={item.id}
                 className={cn(
                   'flex items-start gap-4 py-4',
-                  i < 2 && 'border-b border-[#DCD7CD]/70',
+                  i < 2 && 'border-b border-[#E8ECEF]/70',
                 )}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(22,56,36,0.06)] text-[#163824]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(22,56,36,0.06)] text-[#173F2C]">
                   {item.type === 'payment' ? (
                     <CreditCard className="h-4 w-4" strokeWidth={1.75} />
                   ) : item.type === 'beneficiary' ? (
@@ -341,10 +340,10 @@ export function HomePage() {
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-base font-medium leading-5 text-[#0A140E]">{item.title}</p>
-                  <p className="mt-1 truncate text-sm text-[#4D5950]">{item.description}</p>
+                  <p className="text-base font-medium leading-5 text-[#21412E]">{item.title}</p>
+                  <p className="mt-1 truncate text-sm text-[#6F7782]">{item.description}</p>
                 </div>
-                <span className="shrink-0 text-xs text-[#4D5950]">
+                <span className="shrink-0 text-xs text-[#6F7782]">
                   {formatRelativeTime(item.timestamp)}
                 </span>
               </li>
@@ -353,8 +352,8 @@ export function HomePage() {
         </div>
 
         <div className={cn(cardClass, 'flex flex-col p-6 lg:col-span-2')}>
-          <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.45px] text-[#0A140E]">
-            <Flag className="h-4 w-4 text-[#FF2200]" strokeWidth={1.75} />
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
+            <Flag className="h-4 w-4 text-[#FF5A2A]" strokeWidth={1.75} />
             Policy milestones
           </h3>
           <ol className="mt-5 space-y-0">
@@ -363,17 +362,17 @@ export function HomePage() {
             <Milestone done label="Policy issued" />
             <Milestone label="First anniversary" sub="Jan 15, 2026" last />
           </ol>
-          <div className="mt-auto rounded-2xl bg-[#163824] p-4 text-[#F9F5EA]">
-            <p className="text-xs font-semibold tracking-[1.68px] text-[#FF2200] uppercase">
+          <div className="mt-auto rounded-2xl bg-[#173F2C] p-4 text-[#FFFFFF]">
+            <p className="text-xs font-semibold tracking-[1.68px] text-[#FF5A2A] uppercase">
               Next up
             </p>
             <p className="mt-1.5 font-display text-base font-semibold">Review your beneficiaries</p>
-            <p className="mt-1 text-xs text-[#F9F5EA]/70">
+            <p className="mt-1 text-xs text-[#FFFFFF]/70">
               We recommend a check-in every 12 months.
             </p>
             <button
               onClick={() => navigate('/beneficiaries')}
-              className="mt-2 flex items-center gap-1 text-xs font-medium text-[#FF2200] hover:underline"
+              className="mt-2 flex items-center gap-1 text-xs font-medium text-[#FF5A2A] hover:underline"
             >
               Review now <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
@@ -381,7 +380,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <p className="pt-4 text-xs text-[#4D5950]">
+      <p className="pt-4 text-xs text-[#6F7782]">
         Lifecor · Building America's next generation life insurance carrier.
       </p>
 
@@ -411,13 +410,13 @@ function HeroStat({
 }) {
   return (
     <div>
-      <dt className="text-[11.2px] font-medium tracking-[1.344px] text-[#F9F5EA]/55 uppercase">
+      <dt className="text-[11.2px] font-medium tracking-[1.344px] text-[#FFFFFF]/55 uppercase">
         {label}
       </dt>
       <dd
         className={cn(
           'mt-1.5 flex items-center gap-1.5 font-display text-lg font-semibold tracking-[-0.45px]',
-          accent ? 'text-[#FF2200]' : 'text-[#F9F5EA]',
+          accent ? 'text-[#FF5A2A]' : 'text-[#FFFFFF]',
         )}
       >
         {value}
@@ -441,11 +440,11 @@ function QuickAction({
       onClick={onClick}
       className={cn(
         cardClass,
-        'flex flex-col items-center gap-2 px-2 py-3.5 text-center transition hover:border-[#163824]/30',
+        'flex flex-col items-center gap-2 px-2 py-3.5 text-center transition hover:border-[#173F2C]/30',
       )}
     >
-      <Icon className="h-5 w-5 text-[#163824]" strokeWidth={1.75} />
-      <span className="text-[11px] font-medium leading-tight text-[#0A140E]">{label}</span>
+      <Icon className="h-5 w-5 text-[#173F2C]" strokeWidth={1.75} />
+      <span className="text-[11px] font-medium leading-tight text-[#21412E]">{label}</span>
     </button>
   )
 }
@@ -465,21 +464,21 @@ function Milestone({
     <li className={cn('flex gap-3', !last && 'pb-4')}>
       <div className="relative flex flex-col items-center">
         {done ? (
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border-[1.6px] border-[#FF2200] bg-[#FF2200]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border-[1.6px] border-[#FF5A2A] bg-[#FF5A2A]">
             <CheckCircle2 className="h-3.5 w-3.5 text-white" strokeWidth={1.75} />
           </span>
         ) : (
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border-[1.6px] border-[#DCD7CD] bg-[#FDFCF8] text-[10px] font-semibold text-[#4D5950]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border-[1.6px] border-[#E8ECEF] bg-[#FFFFFF] text-[10px] font-semibold text-[#6F7782]">
             4
           </span>
         )}
-        {!last && <span className="absolute top-6 h-4 w-px bg-[#DCD7CD]" />}
+        {!last && <span className="absolute top-6 h-4 w-px bg-[#E8ECEF]" />}
       </div>
       <div className="pb-2 pt-0.5">
-        <p className={cn('text-sm font-medium', done ? 'text-[#0A140E]' : 'text-[#4D5950]')}>
+        <p className={cn('text-sm font-medium', done ? 'text-[#21412E]' : 'text-[#6F7782]')}>
           {label}
         </p>
-        {sub && <p className="text-xs text-[#4D5950]">{sub}</p>}
+        {sub && <p className="text-xs text-[#6F7782]">{sub}</p>}
       </div>
     </li>
   )

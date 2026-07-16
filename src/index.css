@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary brand accent - one strong dark green (per client direction) */
-  --color-lifecor-green: #163824;
-  --color-lifecor-green-deep: #163824;
-  --color-lifecor-green-light: #1a4530;
-  --color-lifecor-green-muted: #002112;
-  --color-lifecor-green-soft: #ece7dd;
-  /* Warm accent */
-  --color-lifecor-orange: #ff2200;
-  --color-lifecor-orange-hover: #e01e00;
-  /* Warm neutrals */
-  --color-lifecor-cream: #f9f3e6;
-  --color-lifecor-surface: #f9f3e6;
-  --color-lifecor-card: #fdfcf8;
-  --color-lifecor-success: #00d492;
+  /* SaaS visual language (reference screenshot) */
+  --color-lifecor-green: #173f2c;
+  --color-lifecor-green-deep: #173f2c;
+  --color-lifecor-green-light: #1f4a35;
+  --color-lifecor-green-muted: #21412e;
+  --color-lifecor-green-soft: #f0f7f3;
+  --color-lifecor-orange: #ff5a2a;
+  --color-lifecor-orange-hover: #e84e22;
+  --color-lifecor-orange-soft: #fff1ec;
+  --color-lifecor-cream: #f7f8fa;
+  --color-lifecor-surface: #f7f8fa;
+  --color-lifecor-card: #ffffff;
+  --color-lifecor-success: #dff3e6;
   --color-lifecor-warning: #d97706;
-  /* Legacy navy aliases mapped to green */
-  --color-lifecor-navy: #163824;
-  --color-lifecor-navy-light: #1a4530;
-  --color-lifecor-navy-muted: #002112;
-  /* Brand type tokens (Figma / Penelope) */
-  --pg-font-serif: "Source Serif 4", Georgia, serif;
-  --pg-font-sans: "Inter", system-ui, sans-serif;
-  /* Tailwind utilities map to the same tokens */
-  --font-serif: var(--pg-font-serif);
+  --color-lifecor-navy: #173f2c;
+  --color-lifecor-navy-light: #1f4a35;
+  --color-lifecor-navy-muted: #21412e;
+  --color-lifecor-border: #e8ecef;
+  --color-lifecor-text: #21412e;
+  --color-lifecor-text-secondary: #6f7782;
+  --color-lifecor-text-muted: #a1a9b3;
+
+  --pg-font-serif: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --pg-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--pg-font-sans);
   --font-sans: var(--pg-font-sans);
-  /* Titles use serif (same as logo / page titles) */
-  --font-display: var(--pg-font-serif);
+  --font-display: var(--pg-font-sans);
 }
 
 * {
@@ -41,8 +41,8 @@ html {
 body {
   margin: 0;
   font-family: var(--pg-font-sans);
-  background: var(--color-lifecor-surface);
-  color: #1a1a1a;
+  background: #f7f8fa;
+  color: #21412e;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -52,30 +52,28 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--pg-font-serif);
+  font-family: var(--pg-font-sans);
+  color: #21412e;
 }
 
 .font-serif,
-.font-display {
-  font-family: var(--pg-font-serif);
-}
-
+.font-display,
 .font-sans {
   font-family: var(--pg-font-sans);
 }
 
 .page-title {
-  font-family: var(--pg-font-serif);
+  font-family: var(--pg-font-sans);
   font-size: 1.875rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
-  color: #111827;
-  letter-spacing: -0.01em;
+  color: #21412e;
+  letter-spacing: -0.02em;
 }
 
 @media (min-width: 768px) {
   .page-title {
-    font-size: 2.25rem;
+    font-size: 2rem;
   }
 }
 
@@ -84,21 +82,21 @@ h6 {
   max-width: 42rem;
   font-size: 0.9375rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: #6f7782;
 }
 
 .form-section-title {
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #111827;
+  color: #21412e;
 }
 
 .form-section-lead {
   margin-top: 0.375rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: #6f7782;
 }
 
 .form-label {
@@ -106,23 +104,28 @@ h6 {
   margin-bottom: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
+  color: #21412e;
 }
 
 .form-hint {
   margin-top: 0.375rem;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #6b7280;
+  color: #a1a9b3;
 }
 
 .form-input {
   width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
-  padding: 0.625rem 1rem;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #e8ecef;
+  background: #ffffff;
+  padding: 0 1rem;
   font-size: 1rem;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  color: #21412e;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 @media (min-width: 768px) {
@@ -131,24 +134,26 @@ h6 {
   }
 }
 
+.form-input::placeholder {
+  color: #a1a9b3;
+}
+
 .form-input:focus {
-  border-color: var(--color-lifecor-green);
+  border-color: #ff5a2a;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(11 58 42 / 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 90, 42, 0.15);
 }
 
-/* Thin divider used across cards and lists */
 .hairline {
-  border-color: #ece9e1;
+  border-color: #e8ecef;
 }
 
-/* Tiny uppercase eyebrow label (orange) used across the portal cards */
 .eyebrow {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-lifecor-orange);
+  color: #ff5a2a;
 }
 
 .eyebrow-muted {
@@ -156,28 +161,27 @@ h6 {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: #a1a9b3;
 }
 
-/* Bottom padding so mobile content clears the fixed bottom nav */
 .pb-safe-nav {
   padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .metric-value {
-  font-family: var(--pg-font-serif);
+  font-family: var(--pg-font-sans);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: #111827;
+  color: #21412e;
 }
 
 .metric-value-lg {
-  font-family: var(--pg-font-serif);
+  font-family: var(--pg-font-sans);
   font-size: 2rem;
   font-weight: 700;
   line-height: 1.15;
-  color: #111827;
+  color: #21412e;
 }
 
 @media (min-width: 768px) {
@@ -187,7 +191,7 @@ h6 {
 }
 
 .metric-value-accent {
-  color: var(--color-lifecor-orange);
+  color: #ff5a2a;
 }
 
 .metric-label {
@@ -195,23 +199,22 @@ h6 {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: #6f7782;
 }
 
-/* Figma-styled range track (Add Coverage) */
 .lifecor-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 13px;
+  height: 8px;
   border-radius: 8px;
-  background: #0a140e;
+  background: #e8ecef;
   outline: none;
   cursor: pointer;
 }
 
 .lifecor-range::-webkit-slider-runnable-track {
-  height: 13px;
+  height: 8px;
   border-radius: 8px;
   background: transparent;
 }
@@ -219,50 +222,34 @@ h6 {
 .lifecor-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -5.5px;
+  width: 20px;
+  height: 20px;
+  margin-top: -6px;
   border-radius: 50%;
-  background: #ff2200;
+  background: #ff5a2a;
   border: none;
   cursor: pointer;
-  box-shadow: 0 0 0 0 transparent;
-}
-
-@media (min-width: 768px) {
-  .lifecor-range::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
-    margin-top: -2.5px;
-  }
 }
 
 .lifecor-range::-moz-range-track {
-  height: 13px;
+  height: 8px;
   border-radius: 8px;
-  background: #0a140e;
+  background: #e8ecef;
 }
 
 .lifecor-range::-moz-range-progress {
-  height: 13px;
+  height: 8px;
   border-radius: 8px;
-  background: #ff2200;
+  background: #ff5a2a;
 }
 
 .lifecor-range::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #ff2200;
+  background: #ff5a2a;
   border: none;
   cursor: pointer;
-}
-
-@media (min-width: 768px) {
-  .lifecor-range::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-  }
 }
 
 @keyframes fadeIn {
@@ -307,20 +294,28 @@ h6 {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
+  animation: fadeIn 180ms ease-out forwards;
 }
 
 .animate-slide-in {
-  animation: slideIn 0.35s ease-out forwards;
+  animation: slideIn 180ms ease-out forwards;
 }
 
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.1s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.2s; }
+.stagger-1 {
+  animation-delay: 0.05s;
+}
+.stagger-2 {
+  animation-delay: 0.1s;
+}
+.stagger-3 {
+  animation-delay: 0.15s;
+}
+.stagger-4 {
+  animation-delay: 0.2s;
+}
 
 .skeleton {
-  background: linear-gradient(90deg, #e8e8e8 25%, #f4f4f4 50%, #e8e8e8 75%);
+  background: linear-gradient(90deg, #e8ecef 25%, #f7f8fa 50%, #e8ecef 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }

@@ -57,16 +57,16 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative my-auto flex max-h-[min(90dvh,720px)] w-full flex-col overflow-hidden rounded-xl bg-white shadow-xl ${widths[size]}`}
+        className={`relative my-auto flex max-h-[min(90dvh,720px)] w-full flex-col overflow-hidden rounded-[20px] border border-[#E8ECEF] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)] ${widths[size]}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
-          <h3 id="modal-title" className="pr-2 font-serif text-lg font-semibold text-gray-900 sm:text-xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E8ECEF] px-4 py-4 sm:px-6 sm:py-5">
+          <h3 id="modal-title" className="pr-2 font-serif text-lg font-semibold text-[#21412E] sm:text-xl">
             {title}
           </h3>
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+            className="rounded-lg p-2 text-[#A1A9B3] transition hover:bg-gray-100 hover:text-[#6F7782]"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -90,7 +90,7 @@ export function ModalFooter({
 }) {
   return (
     <div
-      className={`modal-footer flex shrink-0 flex-col-reverse gap-3 border-t border-gray-100 bg-gray-50/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${
+      className={`modal-footer flex shrink-0 flex-col-reverse gap-3 border-t border-[#E8ECEF] bg-gray-50/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${
         align === 'between' ? 'sm:justify-between' : 'sm:justify-end'
       }`}
     >
@@ -139,7 +139,7 @@ export function ConfirmModal({
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-gray-600 md:text-[0.9375rem]">{message}</p>
+      <p className="text-sm leading-relaxed text-[#6F7782] md:text-[0.9375rem]">{message}</p>
     </Modal>
   )
 }

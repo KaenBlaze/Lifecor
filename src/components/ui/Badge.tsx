@@ -11,7 +11,7 @@ const styles: Record<string, string> = {
 export function Badge({ status, label }: { status: Status | string; label?: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles[status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles[status] ?? 'bg-gray-50 text-[#6F7782] border-[#E8ECEF]'}`}
     >
       {label ?? status}
     </span>

@@ -14,21 +14,21 @@ const COMM_PREFS = [
 ] as const
 
 const cardClass =
-  'rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FDFCF8] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
+  'rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-6 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 const inputCls =
-  'w-full rounded-2xl border border-[#DCD7CD] bg-[#F9F3E6] px-3 py-2.5 text-base leading-5 text-[#0A140E] focus:border-[#FF2200] focus:outline-none focus:ring-2 focus:ring-[#FF2200]/20 md:text-sm'
+  'w-full rounded-2xl border border-[#E8ECEF] bg-[#F7F8FA] px-3 py-2.5 text-base leading-5 text-[#21412E] focus:border-[#FF5A2A] focus:outline-none focus:ring-2 focus:ring-[#FF5A2A]/20 md:text-sm'
 
-const labelCls = 'mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#4D5950] uppercase'
+const labelCls = 'mb-1.5 block text-[11.2px] font-semibold tracking-[1.344px] text-[#6F7782] uppercase'
 
 const btnPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-[#FF2200] px-5 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5A2A] px-5 py-2.5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#E84E22] disabled:opacity-60'
 
 const btnOutline =
-  'inline-flex items-center justify-center gap-2 rounded-full border border-[#DCD7CD] bg-[#F9F3E6] px-5 py-2.5 text-sm font-medium text-[#0A140E] transition hover:border-[#FF2200]/40'
+  'inline-flex items-center justify-center gap-2 rounded-full border border-[#E8ECEF] bg-[#F7F8FA] px-5 py-2.5 text-sm font-medium text-[#21412E] transition hover:border-[#FF5A2A]/40'
 
 const btnGhost =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[#FF2200] transition hover:bg-[rgba(244,102,34,0.08)] md:min-h-0 md:py-1.5'
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[#FF5A2A] transition hover:bg-[rgba(244,102,34,0.08)] md:min-h-0 md:py-1.5'
 
 export function AccountPage() {
   const { user, updateProfile, logout, addToast } = useApp()
@@ -65,25 +65,25 @@ export function AccountPage() {
   return (
     <div className="animate-fade-in mx-auto max-w-[1152px] space-y-6 py-2">
       <div>
-        <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Account</p>
-        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#0A140E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
+        <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">Account</p>
+        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#21412E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
           Account
         </h1>
-        <p className="mt-2 max-w-xl text-base leading-6 text-[#4D5950]">Your details, security, and preferences.</p>
+        <p className="mt-2 max-w-xl text-base leading-6 text-[#6F7782]">Your details, security, and preferences.</p>
       </div>
 
       <div className={cardClass}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF2200] font-display text-lg font-semibold text-white">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF5A2A] font-display text-lg font-semibold text-white">
               {user.name
                 .split(' ')
                 .map((n) => n[0])
                 .join('')}
             </div>
             <div>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.5px] text-[#0A140E]">{user.name}</h2>
-              <p className="text-sm text-[#4D5950]">Policyholder · Born {formatDate(user.dob)}</p>
+              <h2 className="font-display text-xl font-semibold tracking-[-0.5px] text-[#21412E]">{user.name}</h2>
+              <p className="text-sm text-[#6F7782]">Policyholder · Born {formatDate(user.dob)}</p>
             </div>
           </div>
           <button type="button" className={btnOutline} onClick={() => setEditOpen(true)}>
@@ -103,16 +103,16 @@ export function AccountPage() {
         </dl>
 
         <div className="mt-5 flex items-start gap-2 rounded-2xl bg-[rgba(236,231,221,0.5)] px-4 py-3 text-sm text-[rgba(10,20,14,0.85)]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#163824]" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#173F2C]" />
           Does an address change affect your policy? Jessica can confirm what needs to update.
         </div>
       </div>
 
       <div className={cardClass}>
-        <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Security</h2>
+        <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Security</h2>
         <div className="mt-4 divide-y divide-[rgba(220,215,205,0.7)]">
           <SettingRow
-            icon={<Lock className="h-4 w-4 text-[#4D5950]" />}
+            icon={<Lock className="h-4 w-4 text-[#6F7782]" />}
             title="Password"
             subtitle="Last changed 3 months ago"
             action={
@@ -126,7 +126,7 @@ export function AccountPage() {
             }
           />
           <SettingRow
-            icon={<ShieldCheck className="h-4 w-4 text-[#4D5950]" />}
+            icon={<ShieldCheck className="h-4 w-4 text-[#6F7782]" />}
             title="Two-factor authentication"
             subtitle="Add an extra layer of security"
             action={
@@ -140,8 +140,8 @@ export function AccountPage() {
 
       <div className={cardClass}>
         <div className="flex items-center gap-2">
-          <Bell className="h-4 w-4 text-[#4D5950]" />
-          <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">
+          <Bell className="h-4 w-4 text-[#6F7782]" />
+          <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">
             Communication preferences
           </h2>
         </div>
@@ -149,8 +149,8 @@ export function AccountPage() {
           {COMM_PREFS.map((pref) => (
             <div key={pref.key} className="flex items-center justify-between py-3.5">
               <div>
-                <p className="text-sm font-medium text-[#0A140E]">{pref.label}</p>
-                <p className="text-xs text-[#4D5950]">via {pref.channel}</p>
+                <p className="text-sm font-medium text-[#21412E]">{pref.label}</p>
+                <p className="text-xs text-[#6F7782]">via {pref.channel}</p>
               </div>
               <Switch
                 checked={prefs[pref.key]}
@@ -165,14 +165,14 @@ export function AccountPage() {
       </div>
 
       <div className={cardClass}>
-        <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#0A140E]">Legal</h2>
+        <h2 className="font-display text-base font-semibold tracking-[-0.4px] text-[#21412E]">Legal</h2>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           {['Privacy Policy', 'Terms of Service', 'Licensing & Disclosures'].map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => addToast('info', `Opening ${item}...`)}
-              className="text-[#4D5950] transition hover:text-[#163824] hover:underline"
+              className="text-[#6F7782] transition hover:text-[#173F2C] hover:underline"
             >
               {item}
             </button>
@@ -260,10 +260,10 @@ export function AccountPage() {
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 text-[#4D5950]">{icon}</span>
+      <span className="mt-0.5 text-[#6F7782]">{icon}</span>
       <div>
-        <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#4D5950] uppercase">{label}</dt>
-        <dd className="mt-0.5 text-sm font-medium text-[#0A140E]">{value}</dd>
+        <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6F7782] uppercase">{label}</dt>
+        <dd className="mt-0.5 text-sm font-medium text-[#21412E]">{value}</dd>
       </div>
     </div>
   )
@@ -285,8 +285,8 @@ function SettingRow({
       <div className="flex items-center gap-3">
         {icon}
         <div>
-          <p className="text-sm font-medium text-[#0A140E]">{title}</p>
-          <p className="text-xs text-[#4D5950]">{subtitle}</p>
+          <p className="text-sm font-medium text-[#21412E]">{title}</p>
+          <p className="text-xs text-[#6F7782]">{subtitle}</p>
         </div>
       </div>
       {action}

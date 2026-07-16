@@ -11,7 +11,7 @@ export function ToastContainer() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="animate-slide-in flex max-w-full items-start gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3 shadow-lg md:max-w-sm md:items-center"
+          className="animate-slide-in flex max-w-full items-start gap-3 rounded-lg border border-[#E8ECEF] bg-white px-4 py-3 shadow-lg md:max-w-sm md:items-center"
         >
           {toast.type === 'success' && (
             <CheckCircle className="h-5 w-5 shrink-0 text-lifecor-success" />
@@ -22,8 +22,8 @@ export function ToastContainer() {
           {toast.type === 'info' && (
             <Info className="h-5 w-5 shrink-0 text-lifecor-orange" />
           )}
-          <span className="text-sm font-medium text-gray-800">{toast.message}</span>
-          <button onClick={() => dismissToast(toast.id)} className="text-gray-400 hover:text-gray-600">
+          <span className="text-sm font-medium text-[#21412E]">{toast.message}</span>
+          <button onClick={() => dismissToast(toast.id)} className="text-[#A1A9B3] hover:text-[#6F7782]">
             <X className="h-4 w-4" />
           </button>
         </div>
