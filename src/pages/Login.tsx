@@ -78,7 +78,7 @@ export function LoginPage() {
                 Members only
               </span>
 
-              <h1 className="mt-3 font-serif text-[clamp(1.875rem,4.2vw+0.5rem,65px)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#F5FFF9] sm:mt-4 lg:text-[65px] lg:leading-[65px]">
+              <h1 style={{ color: "#b6c6be" }} className="mt-3 font-serif text-[clamp(1.875rem,4.2vw+0.5rem,65px)] font-semibold leading-[1.05] tracking-[-0.04em] text-[#F5FFF9] sm:mt-4 lg:text-[65px] lg:leading-[65px]">
                 Life insurance, built the way you&apos;d want it.
               </h1>
 
