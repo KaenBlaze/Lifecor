@@ -53,11 +53,11 @@ export function ProductsPage() {
   return (
     <div className="animate-fade-in mx-auto max-w-[1152px] space-y-8 py-2">
       <div className="max-w-[720px]">
-        <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">Products</p>
-        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#21412E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
+        <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">Products</p>
+        <h1 className="mt-2 font-sans text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#163824] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
           Products
         </h1>
-        <p className="mt-2 text-base leading-6 text-[#6F7782]">
+        <p className="mt-2 text-base leading-6 text-[#6B7280]">
           Simple protection built to be easy to understand, quick to buy, and priced to last.
         </p>
       </div>
@@ -69,46 +69,46 @@ export function ProductsPage() {
             <div
               key={product.name}
               className={`${cardBase} border ${
-                product.highlight ? 'border-[rgba(244,102,34,0.7)]' : 'border-[rgba(220,215,205,0.7)]'
+                product.highlight ? 'border-[rgba(244,102,34,0.7)]' : 'border-[rgba(145,158,171,0.12)]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F7F8FA]">
-                  <Icon className="h-5 w-5 text-[#173F2C]" strokeWidth={1.67} />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(236,231,221,0.6)]">
+                  <Icon className="h-5 w-5 text-[#163824]" strokeWidth={1.67} />
                 </div>
                 {product.highlight && (
-                  <span className="rounded-full border border-[#CCDDCC] bg-[rgba(204,221,204,0.2)] px-2.5 py-1 text-[10px] font-semibold leading-[15px] text-[#173F2C]">
+                  <span className="rounded-full border border-[#CCDDCC] bg-[rgba(204,221,204,0.2)] px-2.5 py-1 text-[10px] font-semibold leading-[15px] text-[#163824]">
                     Most popular
                   </span>
                 )}
               </div>
 
-              <h2 className="mt-5 font-display text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#21412E]">
+              <h2 className="mt-5 font-sans text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#163824]">
                 {product.name}
               </h2>
-              <p className="mt-1 text-sm leading-5 text-[#6F7782]">{product.tagline}</p>
+              <p className="mt-1 text-sm leading-5 text-[#6B7280]">{product.tagline}</p>
 
               <dl className="mt-6 flex-1 space-y-5 text-sm">
                 <div>
-                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6F7782] uppercase">
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6B7280] uppercase">
                     Who it's for
                   </dt>
                   <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.who}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6F7782] uppercase">
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6B7280] uppercase">
                     How much coverage
                   </dt>
                   <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.coverage}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6F7782] uppercase">
+                  <dt className="text-[10.88px] font-semibold tracking-[1.5232px] text-[#6B7280] uppercase">
                     How approval works
                   </dt>
                   <dd className="mt-1.5 leading-5 text-[rgba(10,20,14,0.85)]">{product.approval}</dd>
                 </div>
                 <div className="flex items-start gap-2 rounded-2xl bg-[rgba(236,231,221,0.4)] px-4 py-3">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#173F2C]" strokeWidth={1.33} />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#163824]" strokeWidth={1.33} />
                   <dd className="leading-5 text-[rgba(10,20,14,0.85)]">{product.pricing}</dd>
                 </div>
               </dl>
@@ -117,8 +117,8 @@ export function ProductsPage() {
                 onClick={() => navigate('/add-coverage')}
                 className={`mt-6 flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition ${
                   product.highlight
-                    ? 'bg-[#FF5A2A] text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] hover:bg-[#E84E22]'
-                    : 'border border-[#E8ECEF] bg-[#F7F8FA] text-[#21412E] hover:border-[#FF5A2A]/40'
+                    ? 'bg-[#FF2200] text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] hover:bg-[#e01e00]'
+                    : 'border border-[#E5E7EB] bg-[#F8FAFC] text-[#163824] hover:border-[#FF2200]/40'
                 }`}
               >
                 Get a quote <ArrowRight className="h-4 w-4" strokeWidth={1.33} />
@@ -129,16 +129,16 @@ export function ProductsPage() {
       </div>
 
       <div className="flex justify-stretch pt-0 sm:justify-end">
-        <div className="flex w-full flex-col gap-3 rounded-[20px] border border-[rgba(220,215,205,0.7)] bg-[#FFFFFF] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:w-auto sm:flex-row sm:items-center">
+        <div className="flex w-full flex-col gap-3 rounded-[20px] border border-[rgba(145,158,171,0.12)] bg-[#FFFFFF] p-4 shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] sm:w-auto sm:flex-row sm:items-center">
           <button
             onClick={() => navigate('/support')}
-            className="flex h-11 w-full items-center justify-center rounded-full border border-[#E8ECEF] bg-[#F7F8FA] px-5 text-sm font-medium text-[#21412E] transition hover:border-[#FF5A2A]/40 sm:h-[41.6px] sm:w-auto"
+            className="flex h-11 w-full items-center justify-center rounded-full border border-[#E5E7EB] bg-[#F8FAFC] px-5 text-sm font-medium text-[#163824] transition hover:border-[#FF2200]/40 sm:h-[41.6px] sm:w-auto"
           >
             Talk to Jessica
           </button>
           <button
             onClick={() => navigate('/add-coverage')}
-            className="flex h-11 w-full items-center justify-center rounded-full bg-[#FF5A2A] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#E84E22] sm:h-10 sm:w-auto"
+            className="flex h-11 w-full items-center justify-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_2px_6px_rgba(15,25,18,0.06),0px_24px_48px_-20px_rgba(15,25,18,0.18)] transition hover:bg-[#e01e00] sm:h-10 sm:w-auto"
           >
             Get covered in minutes
           </button>

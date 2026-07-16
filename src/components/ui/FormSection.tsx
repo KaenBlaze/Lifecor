@@ -9,7 +9,7 @@ interface FormSectionProps {
 
 export function FormSection({ title, description, children, first }: FormSectionProps) {
   return (
-    <section className={first ? 'space-y-4' : 'space-y-4 border-t border-[#E8ECEF] pt-6'}>
+    <section className={first ? 'space-y-4' : 'space-y-4 border-t border-gray-100 pt-6'}>
       <div>
         <h3 className="form-section-title">{title}</h3>
         {description && <p className="form-section-lead">{description}</p>}

@@ -48,7 +48,7 @@ const EMPTY: FormState = {
 }
 
 const cardClass =
-  'rounded-[20px] border border-[#E8ECEF]/70 bg-[#FFFFFF] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
+  'rounded-[20px] border border-[#E5E7EB]/70 bg-[#FFFFFF] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)]'
 
 export function BeneficiariesPage() {
   const { beneficiaries, updateBeneficiaries, addToast } = useApp()
@@ -139,20 +139,20 @@ export function BeneficiariesPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF5A2A] uppercase">
+          <p className="text-xs font-semibold tracking-[1.92px] text-[#FF2200] uppercase">
             Who you're protecting
           </p>
-          <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#21412E] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
+          <h1 className="mt-2 font-sans text-[1.75rem] font-semibold leading-[1.25] tracking-[-1.1px] text-[#163824] sm:text-[2rem] md:text-[44px] md:leading-[55px]">
             Beneficiaries
           </h1>
-          <p className="mt-2 text-base leading-6 text-[#6F7782]">
+          <p className="mt-2 text-base leading-6 text-[#6B7280]">
             Designate who receives your policy payout. Primary shares must total 100%. Contingent
             beneficiaries receive the payout if no primary is living.
           </p>
         </div>
         <button
           onClick={openAdd}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-[#FF5A2A] px-4 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#E84E22]"
+          className="flex h-9 items-center gap-1.5 rounded-full bg-[#FF2200] px-4 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00]"
         >
           <Plus className="h-4 w-4" strokeWidth={1.75} />
           Add beneficiary
@@ -160,7 +160,7 @@ export function BeneficiariesPage() {
       </div>
 
       {/* Allocation cards */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <AllocationCard
           label="Primary allocation"
           total={primaryTotal}
@@ -175,7 +175,7 @@ export function BeneficiariesPage() {
 
       {/* Primary beneficiaries */}
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
+        <h2 className="font-sans text-lg font-semibold tracking-[-0.45px] text-[#163824]">
           Primary beneficiaries
         </h2>
         <div className="mt-3 space-y-3">
@@ -195,7 +195,7 @@ export function BeneficiariesPage() {
 
       {/* Contingent beneficiaries */}
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
+        <h2 className="font-sans text-lg font-semibold tracking-[-0.45px] text-[#163824]">
           Contingent beneficiaries
         </h2>
         <div className="mt-3 space-y-3">
@@ -250,19 +250,19 @@ function AllocationCard({
     <div className={cn(cardClass, 'p-5')}>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#6F7782] uppercase">
+          <p className="text-[11.2px] font-semibold tracking-[1.568px] text-[#6B7280] uppercase">
             {label}
           </p>
-          <p className="mt-1 font-display text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#21412E]">
+          <p className="mt-1 font-sans text-[30px] font-semibold leading-9 tracking-[-0.75px] text-[#163824]">
             {total}%
           </p>
-          <p className="mt-0.5 text-xs leading-4 text-[#6F7782]">{caption}</p>
+          <p className="mt-0.5 text-xs leading-4 text-[#6B7280]">{caption}</p>
         </div>
         <span
           className={cn(
             'flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium',
             balanced
-              ? 'bg-[#DFF3E6] text-[#173F2C]'
+              ? 'bg-[rgba(204,221,204,0.6)] text-[#163824]'
               : 'bg-amber-50 text-lifecor-warning',
           )}
         >
@@ -274,9 +274,9 @@ function AllocationCard({
           {balanced ? 'Balanced' : 'Needs 100%'}
         </span>
       </div>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#F0F2F4]">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#F8FAFC]">
         <div
-          className="h-full rounded-full bg-[#173F2C] transition-all"
+          className="h-full rounded-full bg-[#163824] transition-all"
           style={{ width: `${Math.min(total, 100)}%` }}
         />
       </div>
@@ -297,7 +297,7 @@ function BeneficiaryCard({
     <div className={cn(cardClass, 'p-4 sm:p-5')}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex items-start gap-3 sm:gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#173F2C] font-display text-base font-semibold text-[#FFFFFF]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#163824] font-sans text-base font-semibold text-[#F5FFF9]">
             {b.name
               .split(' ')
               .map((n) => n[0])
@@ -306,18 +306,18 @@ function BeneficiaryCard({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-display text-lg font-semibold tracking-[-0.45px] text-[#21412E]">
+              <p className="font-sans text-lg font-semibold tracking-[-0.45px] text-[#163824]">
                 {b.name}
               </p>
-              <span className="rounded-full bg-[#F0F2F4] px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(10,20,14,0.7)]">
+              <span className="rounded-full bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium leading-4 text-[rgba(22,56,36,0.7)]">
                 {b.relationship}
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-[rgba(244,102,34,0.15)] px-2 py-0.5 text-[10px] font-semibold tracking-[0.5px] text-[#FF5A2A] uppercase">
+              <span className="flex items-center gap-1 rounded-full bg-[rgba(244,102,34,0.15)] px-2 py-0.5 text-[10px] font-semibold tracking-[0.5px] text-[#FF2200] uppercase">
                 <Star className="h-3 w-3" strokeWidth={1.5} /> {b.type}
               </span>
             </div>
 
-            <div className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-y-2 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-1.5">
               <Field
                 icon={<Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />}
                 label="DOB"
@@ -347,28 +347,28 @@ function BeneficiaryCard({
             </div>
 
             {b.note && (
-              <p className="mt-3 rounded-xl bg-[#F7F8FA] px-3 py-2 text-xs leading-4 text-[rgba(10,20,14,0.7)]">
+              <p className="mt-3 rounded-xl bg-[rgba(236,231,221,0.6)] px-3 py-2 text-xs leading-4 text-[rgba(22,56,36,0.7)]">
                 {b.note}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E8ECEF]/70 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-0 sm:pt-0">
-          <span className="font-display text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#FF5A2A]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#E5E7EB]/70 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-0 sm:pt-0">
+          <span className="font-sans text-2xl font-semibold leading-8 tracking-[-0.6px] text-[#FF2200]">
             {b.allocation}%
           </span>
           <div className="flex gap-1">
             <button
               onClick={onEdit}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6F7782] transition hover:bg-[#F7F8FA] sm:h-8 sm:w-8"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[rgba(236,231,221,0.6)] sm:h-8 sm:w-8"
               aria-label="Edit"
             >
               <Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} />
             </button>
             <button
               onClick={onRemove}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6F7782] transition hover:bg-red-50 hover:text-red-500 sm:h-8 sm:w-8"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-red-50 hover:text-red-500 sm:h-8 sm:w-8"
               aria-label="Remove"
             >
               <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} />
@@ -392,30 +392,32 @@ function Field({
   wide?: boolean
 }) {
   return (
-    <div className={cn('flex items-center gap-1.5', wide && 'sm:col-span-2')}>
+    <div className={cn('flex min-w-0 items-baseline gap-1.5', wide && 'lg:col-span-2')}>
       <span className="shrink-0 text-[rgba(22,56,36,0.7)]">{icon}</span>
-      <span className="text-[10px] font-semibold tracking-[0.5px] text-[#6F7782] uppercase">
+      <span className="shrink-0 text-[10px] font-semibold tracking-[0.5px] text-[#6B7280] uppercase">
         {label}
       </span>
-      <span className="pl-1 truncate text-xs leading-4 text-[rgba(10,20,14,0.85)]">{value}</span>
+      <span className="min-w-0 break-words text-xs leading-4 text-[rgba(10,20,14,0.85)]">
+        {value}
+      </span>
     </div>
   )
 }
 
 function EmptyRow({ text }: { text: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[20px] border border-dashed border-[#E8ECEF] bg-[rgba(253,252,248,0.5)] px-6 py-6 text-sm leading-5 text-[#6F7782]">
-      <UserPlus className="h-4 w-4 shrink-0 text-[#6F7782]" strokeWidth={1.75} />
+    <div className="flex items-center gap-3 rounded-[20px] border border-dashed border-[#E5E7EB] bg-[rgba(253,252,248,0.5)] px-6 py-6 text-sm leading-5 text-[#6B7280]">
+      <UserPlus className="h-4 w-4 shrink-0 text-[#6B7280]" strokeWidth={1.75} />
       {text}
     </div>
   )
 }
 
 const modalInputClass =
-  'h-12 w-full rounded-2xl border border-[#E8ECEF] bg-[#F7F8FA] px-3 text-base text-[#21412E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#173F2C] focus:outline-none focus:ring-2 focus:ring-[#173F2C]/15 md:h-[41.6px] md:text-sm'
+  'h-12 w-full rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-base text-[#163824] placeholder:text-[rgba(22,56,36,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15 md:h-[41.6px] md:text-sm'
 
 const modalLabelClass =
-  'mb-1.5 block text-[11.2px] font-semibold leading-[17px] tracking-[1.344px] text-[#6F7782] uppercase'
+  'mb-1.5 block text-[11.2px] font-semibold leading-[17px] tracking-[1.344px] text-[#6B7280] uppercase'
 
 function BeneficiaryModal({
   form,
@@ -442,13 +444,13 @@ function BeneficiaryModal({
       >
         {/* Header */}
         <div
-          className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E8ECEF]/70 px-6 py-4"
-          style={{ background: 'linear-gradient(135deg, #173F2C 0%, #0F2A1C 100%)' }}
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB]/70 px-6 py-4"
+          style={{ background: 'linear-gradient(135deg, #163824 0%, #002112 100%)' }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <Shield className="h-5 w-5 shrink-0 text-[#FF5A2A]" strokeWidth={1.75} />
+            <Shield className="h-5 w-5 shrink-0 text-[#FF2200]" strokeWidth={1.75} />
             <div className="min-w-0">
-              <h3 className="font-display text-lg font-normal leading-7 tracking-[-0.45px] text-[#FFFFFF]">
+              <h3 className="font-sans text-lg font-normal leading-7 tracking-[-0.45px] text-[#F5FFF9]">
                 {editing ? 'Edit beneficiary' : 'Add beneficiary'}
               </h3>
               <p className="text-xs leading-4 text-[rgba(249,245,234,0.7)]">
@@ -458,7 +460,7 @@ function BeneficiaryModal({
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#FFFFFF] transition hover:bg-white/20"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#F5FFF9] transition hover:bg-white/20"
             aria-label="Close"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
@@ -527,12 +529,12 @@ function BeneficiaryModal({
                   className={cn(
                     'rounded-2xl border px-4 py-3 text-left transition',
                     form.type === t
-                      ? 'border-[#FF5A2A] bg-[rgba(244,102,34,0.1)]'
-                      : 'border-[#E8ECEF] bg-[#F7F8FA] hover:border-[#E8ECEF]',
+                      ? 'border-[#FF2200] bg-[rgba(244,102,34,0.1)]'
+                      : 'border-[#E5E7EB] bg-[#F8FAFC] hover:border-[#E5E7EB]',
                   )}
                 >
-                  <p className="text-sm font-medium capitalize leading-5 text-[#21412E]">{t}</p>
-                  <p className="text-[11px] leading-4 text-[#6F7782]">
+                  <p className="text-sm font-medium capitalize leading-5 text-[#163824]">{t}</p>
+                  <p className="text-[11px] leading-4 text-[#6B7280]">
                     {t === 'primary' ? 'Receives payout first' : 'Receives if no primary lives'}
                   </p>
                 </button>
@@ -547,25 +549,25 @@ function BeneficiaryModal({
               value={form.note}
               onChange={(e) => set('note', e.target.value)}
               placeholder="Any special instructions or preferred contact method."
-              className="min-h-[61.6px] w-full resize-none rounded-2xl border border-[#E8ECEF] bg-[#F7F8FA] px-3 py-2.5 text-base leading-5 text-[#21412E] placeholder:text-[rgba(10,20,14,0.5)] focus:border-[#173F2C] focus:outline-none focus:ring-2 focus:ring-[#173F2C]/15 md:text-sm"
+              className="min-h-[61.6px] w-full resize-none rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5 text-base leading-5 text-[#163824] placeholder:text-[rgba(22,56,36,0.5)] focus:border-[#163824] focus:outline-none focus:ring-2 focus:ring-[#163824]/15 md:text-sm"
             />
           </div>
 
           {/* Footer */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECEF]/70 pt-4 pb-6">
-            <p className="max-w-[382px] text-xs leading-4 text-[#6F7782]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB]/70 pt-4 pb-6">
+            <p className="max-w-[382px] text-xs leading-4 text-[#6B7280]">
               You can update beneficiaries anytime. Changes take effect immediately.
             </p>
             <div className="flex items-center gap-2">
               <button
                 onClick={onClose}
-                className="flex h-[37.6px] items-center justify-center rounded-full border border-[#E8ECEF] px-4 text-sm text-[#21412E] transition hover:bg-[#F7F8FA]"
+                className="flex h-[37.6px] items-center justify-center rounded-full border border-[#E5E7EB] px-4 text-sm text-[#163824] transition hover:bg-[#F8FAFC]"
               >
                 Cancel
               </button>
               <button
                 onClick={onSave}
-                className="flex h-[37.6px] items-center justify-center rounded-full bg-[#FF5A2A] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#E84E22]"
+                className="flex h-[37.6px] items-center justify-center rounded-full bg-[#FF2200] px-5 text-sm font-medium text-[#FCFCFC] shadow-[0px_1px_2px_rgba(15,25,18,0.04),0px_8px_24px_-12px_rgba(15,25,18,0.08)] transition hover:bg-[#e01e00]"
               >
                 Save
               </button>

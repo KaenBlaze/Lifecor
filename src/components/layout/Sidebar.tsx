@@ -11,10 +11,10 @@ import {
   Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { LifecorIcon } from '@/components/ui/LifecorIcon'
 import { useApp } from '@/context/AppContext'
-import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 const NAV: { to: string; icon: LucideIcon; label: string }[] = [
@@ -29,100 +29,88 @@ const NAV: { to: string; icon: LucideIcon; label: string }[] = [
 ]
 
 const navItemBase =
-  'flex h-10 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-150'
+  'flex w-full items-center gap-2.5 rounded-lg px-[15px] py-2.5 text-[13px] font-medium transition-colors'
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { user, logout } = useApp()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
 
+  const initials = user.name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+
   return (
-    <aside className="flex h-full w-[288px] shrink-0 flex-col border-r border-[#E8ECEF] bg-white text-[#21412E]">
-      {/* Brand */}
+    <aside className="flex h-full w-[250px] shrink-0 flex-col border-r border-[#E5E7EB] bg-[#F8FAFC]">
       <a
         href="/"
-        className="flex h-24 items-center gap-2.5 px-6 pb-8 pt-7"
+        className="flex h-[62px] shrink-0 items-center gap-2.5 border-b border-[#E5E7EB] px-[15px]"
       >
-        <LifecorIcon className="h-[41px] w-[42px]" />
-        <span className="text-[1.75rem] font-bold leading-none tracking-[-0.02em] text-[#21412E] uppercase">
-          Lifecor
+        <LifecorIcon className="h-[39px] w-[40px] shrink-0" />
+        <span className="font-[Montserrat] text-[22px] font-bold leading-[27px] text-[#1C252E]">
+          LIFECOR
         </span>
       </a>
 
-      {/* Navigation */}
-      <nav className="flex flex-1 flex-col px-3 pb-6">
-        <div className="flex flex-col">
-          <p className="px-3 pt-3 pb-2 text-[10.88px] font-semibold leading-4 tracking-[1.7408px] text-[#A1A9B3] uppercase">
-            Menu
-          </p>
+      <nav className="flex flex-1 flex-col overflow-y-auto px-[15px] py-5">
+        <p className="mb-2.5 text-xs font-medium uppercase tracking-[0.05em] text-[#919EAB]">
+          Menu
+        </p>
 
-          <ul className="flex flex-col">
-            {NAV.map(({ to, icon: Icon, label }, index) => (
-              <li key={to} className={cn(index > 0 && 'pt-0.5')}>
-                <NavLink
-                  to={to}
-                  end={to === '/'}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    cn(
-                      navItemBase,
-                      isActive
-                        ? 'bg-[#FFF1EC] font-semibold text-[#21412E]'
-                        : 'font-normal text-[#6F7782] hover:bg-[#F7F8FA] hover:text-[#21412E]',
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className={cn(
-                          'h-[16.8px] w-[16.8px] shrink-0',
-                          isActive ? 'text-[#FF5A2A]' : 'text-[#6F7782]',
-                        )}
-                        strokeWidth={1.75}
-                      />
-                      <span>{label}</span>
-                      {to === '/' && !isActive && (
-                        <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5A2A]" />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              </li>
-            ))}
-
-            {/* Add Coverage — same as nav link style in design */}
-            <li className="pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate?.()
-                  navigate('/add-coverage')
-                }}
-                className={cn(
-                  navItemBase,
-                  'font-normal text-[#6F7782] hover:bg-[#F7F8FA] hover:text-[#21412E]',
-                )}
+        <ul className="flex flex-col gap-0.5">
+          {NAV.map(({ to, icon: Icon, label }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={to === '/'}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    navItemBase,
+                    isActive
+                      ? 'bg-[#FFE3DF] text-[#FF2200]'
+                      : 'text-[#6B7280] hover:bg-[#F1F5F9]',
+                  )
+                }
               >
-                <Plus className="h-[16.8px] w-[16.8px] shrink-0 text-[#6F7782]" strokeWidth={1.75} />
-                <span>Add Coverage</span>
-              </button>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={cn(
+                        'h-[22px] w-[22px] shrink-0',
+                        isActive ? 'text-[#FF2200]' : 'text-[#6B7280]',
+                      )}
+                      strokeWidth={1.75}
+                    />
+                    <span>{label}</span>
+                  </>
+                )}
+              </NavLink>
             </li>
-          </ul>
-        </div>
+          ))}
 
-        {/* Divider */}
-        <div className="mt-4">
-          <div className="h-px w-full bg-[#E8ECEF]" />
-        </div>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate?.()
+                navigate('/add-coverage')
+              }}
+              className={cn(navItemBase, 'text-[#6B7280] hover:bg-[#F1F5F9]')}
+            >
+              <Plus className="h-[22px] w-[22px] shrink-0 text-[#6B7280]" strokeWidth={1.75} />
+              <span>Add Coverage</span>
+            </button>
+          </li>
+        </ul>
 
-        {/* Coverage tip */}
-        <div className="mt-auto px-0 pt-4">
-          <div className="rounded-[20px] border border-[#E8ECEF] bg-[#F7F8FA] p-4">
-            <p className="text-xs font-semibold leading-4 tracking-[1.68px] text-[#FF5A2A] uppercase">
+        <div className="mt-auto pt-6">
+          <div className="rounded-[20px] border border-[#E5E7EB] bg-white p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF2200]">
               Coverage tip
             </p>
-            <p className="mt-2 text-sm leading-[23px] text-[#6F7782]">
+            <p className="mt-2 text-sm leading-[23px] text-[#6B7280]">
               Simple protection. Fast decisioning. Someone who picks up 24/7.
             </p>
             <button
@@ -131,7 +119,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 onNavigate?.()
                 navigate('/add-coverage')
               }}
-              className="mt-3 text-sm font-medium leading-5 text-[#FF5A2A] hover:underline"
+              className="mt-3 text-sm font-medium text-[#FF2200] hover:underline"
             >
               Get covered in minutes →
             </button>
@@ -139,37 +127,31 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </nav>
 
-      {/* Member footer */}
-      <div className="relative border-t border-[#E8ECEF]">
+      <div className="relative shrink-0 border-t border-[#E5E7EB]">
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex h-[72.8px] w-full items-center gap-3 px-5 py-4 text-left transition duration-150 hover:bg-[#F7F8FA]"
+          className="flex w-full items-center gap-2.5 px-[15px] py-4 text-left transition hover:bg-[#F1F5F9]"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#173F2C] text-sm font-semibold text-white">
-            {user.name
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFE3DF] text-sm font-semibold text-[#163824]">
+            {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-medium leading-6 text-[#21412E]">
+            <p className="truncate text-base font-semibold text-[#163824]">
               {user.name.split(' ')[0]}
             </p>
-            <p className="text-xs leading-4 text-[#A1A9B3]">
-              Policyholder · POL-1001
-            </p>
+            <p className="text-xs text-[#6B7280]">Policyholder · POL-1001</p>
           </div>
           <ChevronUp
             className={cn(
-              'h-4 w-4 shrink-0 text-[#6F7782] transition duration-150',
+              'h-4 w-4 shrink-0 text-[#6B7280] transition',
               menuOpen ? '' : 'rotate-180',
             )}
             strokeWidth={1.75}
           />
         </button>
         {menuOpen && (
-          <div className="absolute bottom-full right-3 left-3 mb-1 space-y-1 rounded-xl border border-[#E8ECEF] bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.06)] animate-fade-in">
+          <div className="absolute right-3 bottom-full left-3 mb-1 space-y-1 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-lg">
             <button
               type="button"
               onClick={() => {
@@ -177,14 +159,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 onNavigate?.()
                 navigate('/account')
               }}
-              className="w-full rounded-lg px-3 py-2 text-left text-sm text-[#21412E] hover:bg-[#F7F8FA]"
+              className="w-full rounded-lg px-3 py-2 text-left text-sm text-[#163824] hover:bg-[#F8FAFC]"
             >
               Account & Settings
             </button>
             <button
               type="button"
               onClick={logout}
-              className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-[#F7F8FA]"
+              className="w-full rounded-lg px-3 py-2 text-left text-sm text-[#FF2200] hover:bg-[#F8FAFC]"
             >
               Log out
             </button>

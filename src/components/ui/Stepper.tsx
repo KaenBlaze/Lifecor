@@ -18,14 +18,14 @@ export function Stepper({ steps, currentStep }: StepperProps) {
                     ? 'bg-lifecor-orange text-white'
                     : isComplete
                       ? 'bg-lifecor-navy text-white'
-                      : 'bg-gray-200 text-[#6F7782]'
+                      : 'bg-gray-200 text-gray-500'
                 }`}
               >
                 {isComplete ? '✓' : i + 1}
               </div>
               <span
                 className={`mt-1.5 hidden text-xs font-medium whitespace-nowrap sm:block ${
-                  isActive ? 'text-lifecor-orange' : isComplete ? 'text-lifecor-navy' : 'text-[#A1A9B3]'
+                  isActive ? 'text-lifecor-orange' : isComplete ? 'text-lifecor-navy' : 'text-gray-400'
                 }`}
               >
                 {step}
